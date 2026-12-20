@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0xcheatcscanner</title>
+<style>
+:root{
+--bg:#0e0d10;--bg2:#161419;--panel:#1c1a20;--line:#2a2730;
+--pink:#f2a6c2;--pink2:#e07fa6;--pink3:#c95c8a;
+--txt:#e8e4ea;--dim:#9a939e;
+--ok:#8fd6a8;--warn:#f2c46a;--bad:#ef6a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding:32px 20px 80px;background-image:radial-gradient(1200px 600px at 70% -10%,rgba(242,166,194,.08),transparent 60%),radial-gradient(900px 500px at 0% 110%,rgba(224,127,166,.06),transparent 60%)}
+.wrap{max-width:1120px;margin:0 auto}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:34px}
+.brand{font-size:20px;letter-spacing:.5px;color:var(--pink)}
+.brand span{color:var(--txt)}
+.tag{color:var(--dim);font-size:12px;letter-spacing:.3px}
+h1{font-weight:500;font-size:15px;color:var(--dim);margin-bottom:18px;letter-spacing:.4px}
+.drop{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--bg2));border-radius:14px;padding:44px 28px;text-align:center;transition:border-color .18s,background .18s;cursor:pointer;position:relative;overflow:hidden}
+.drop:hover,.drop.on{border-color:var(--pink2);background:linear-gradient(180deg,rgba(242,166,194,.06),var(--bg2))}
+.drop:before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 50% 0%,rgba(242,166,194,.10),transparent 70%);opacity:0;transition:opacity .2s}
+.drop:hover:before,.drop.on:before{opacity:1}
+.drop .big{font-size:22px;color:var(--txt);margin-bottom:8px;position:relative}
+.drop .sub{color:var(--dim);font-size:12px;position:relative}
+.drop input{display:none}
+.actions{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+button{background:transparent;color:var(--pink);border:1px solid var(--pink3);padding:10px 18px;font:inherit;border-radius:10px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+button:hover{background:var(--pink);color:#1a0f14;border-color:var(--pink)}
+button.ghost{color:var(--dim);border-color:var(--line)}
+button.ghost:hover{color:var(--txt);background:var(--panel);border-color:var(--dim)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.progress{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:18px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink3),var(--pink));transition:width .12s}
+.report{margin-top:40px;display:none}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.card h2{font-weight:500;font-size:12px;letter-spacing:1.4px;color:var(--dim);text-transform:uppercase;margin-bottom:14px}
+.verdict{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap}
+.verdict .v{font-size:26px;letter-spacing:.4px}
+.verdict .v.ok{color:var(--ok)}
+.verdict .v.warn{color:var(--warn)}
+.verdict .v.bad{color:var(--bad)}
+.verdict .v.clean{color:var(--pink)}
+.verdict .meta{color:var(--dim);font-size:12px}
+.scorebar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:12px}
+.scorebar i{display:block;height:100%;width:0;transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg2)}
+.stat b{display:block;color:var(--dim);font-weight:400;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.stat span{color:var(--txt);word-break:break-all;font-size:13px}
+.row{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.row:last-child{border-bottom:0}
+.row .k{color:var(--dim);min-width:170px;flex-shrink:0}
+.row .val{color:var(--txt);word-break:break-all;flex:1}
+.row .val.ok{color:var(--ok)}
+.row .val.warn{color:var(--warn)}
+.row .val.bad{color:var(--bad)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tag2{font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid var(--line);color:var(--dim);word-break:break-all}
+.tag2.ok{color:var(--ok);border-color:rgba(143,214,168,.35)}
+.tag2.warn{color:var(--warn);border-color:rgba(242,196,106,.35)}
+.tag2.bad{color:var(--bad);border-color:rgba(239,106,122,.4)}
+.list{max-height:280px;overflow:auto;font-size:12px;color:var(--dim);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;white-space:pre-wrap;word-break:break-all;margin-top:12px}
+.foot{color:var(--dim);font-size:11px;text-align:center;margin-top:40px;letter-spacing:.4px}
+.foot b{color:var(--pink2);font-weight:400}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+.member{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg2);margin-bottom:10px}
+.member .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.member .nm{color:var(--txt);font-size:13px;word-break:break-all}
+.member .sz{color:var(--dim);font-size:11px;flex-shrink:0}
+.member .meta{color:var(--dim);font-size:11px;margin-top:6px}
+.member .hv{color:var(--bad);font-weight:500}
+.member .mv{color:var(--ok);font-weight:500}
+.member .lv{color:var(--warn);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">0x<span>cheatcscanner</span></div>
+<div class="tag">static pe + script + archive analyzer · client-side · no upload</div>
+</header>
+
+<h1>exe, dll, py, js, zip, tar, gz, 7z içeriği — hile mi, taşıyıcı mı, temiz mi.</h1>
+
+<div class="drop" id="drop">
+<div class="big" id="dropBig">dosyayı buraya bırak veya tıkla</div>
+<div class="sub" id="dropSub">.exe .dll .py .js .ps1 .bat .vbs .zip .tar .gz .tgz .7z .json — yerel analiz, hiçbir yere gönderilmez · Ctrl+O aç · Esc temizle</div>
+<input type="file" id="file" accept=".exe,.dll,.sys,.scr,.bin,.com,.cpl,.py,.pyw,.js,.mjs,.cjs,.ps1,.psm1,.psd1,.bat,.cmd,.vbs,.vbe,.jar,.json,.txt,.cfg,.ini,.xml,.zip,.tar,.gz,.tgz,.7z,.rar">
+<div class="progress" id="prog" style="display:none"><i id="bar"></i></div>
+</div>
+
+<div class="actions">
+<button id="scanBtn" disabled>tara</button>
+<button id="clearBtn" class="ghost">temizle</button>
+<button id="copyBtn" class="ghost" disabled>raporu kopyala</button>
+<button id="jsonBtn" class="ghost" disabled>json indir</button>
+</div>
+
+<div class="report" id="report">
+<div class="card">
+<div class="verdict">
+<div class="v clean" id="vText">—</div>
+<div class="meta" id="vMeta"></div>
+</div>
+<div class="scorebar"><i id="scoreBar"></i></div>
+<div class="tags" id="vTags"></div>
+</div>
+
+<div class="card">
+<h2>dosya</h2>
+<div class="grid" id="fileGrid"></div>
+</div>
+
+<div class="card" id="archiveCard" style="display:none">
+<h2>arşiv üyeleri</h2>
+<div class="tags" id="archTags"></div>
+<div id="archMembers" style="margin-top:12px"></div>
+</div>
+
+<div class="card" id="peCard" style="display:none">
+<h2>pe başlıkları</h2>
+<div id="peRows"></div>
+</div>
+
+<div class="card" id="sigCard" style="display:none">
+<h2>imza / authenticode</h2>
+<div id="sigRows"></div>
+</div>
+
+<div class="card" id="packerCard" style="display:none">
+<h2>paket / packer imzaları</h2>
+<div class="tags" id="packerTags"></div>
+</div>
+
+<div class="card">
+<h2>tespitler — hile ve taşıyıcı göstergeleri</h2>
+<div class="tags" id="detTags"></div>
+<div class="list" id="detList"></div>
+</div>
+
+<div class="card" id="impCard" style="display:none">
+<h2>import tablosu (tam)</h2>
+<div class="tags" id="impTags"></div>
+</div>
+
+<div class="card" id="expCard" style="display:none">
+<h2>export tablosu</h2>
+<div class="list" id="expList"></div>
+</div>
+
+<div class="card" id="ghostCard" style="display:none">
+<h2>import edilmeyen API çağrıları (string'den yakalanan)</h2>
+<div class="list" id="ghostApiList"></div>
+</div>
+
+<div class="card" id="secCard" style="display:none">
+<h2>sectionlar (entropy + karakter)</h2>
+<div id="secRows"></div>
+</div>
+
+<div class="card" id="ovCard" style="display:none">
+<h2>overlay / ek veri</h2>
+<div id="overlayRows"></div>
+</div>
+
+<div class="card" id="pdbCard" style="display:none">
+<h2>debug / pdb bilgisi</h2>
+<div id="pdbRows"></div>
+</div>
+
+<div class="card" id="scriptCard" style="display:none">
+<h2>script analizi</h2>
+<div id="scriptRows"></div>
+</div>
+
+<div class="card">
+<h2>string istatistikleri</h2>
+<div class="tags" id="strTags"></div>
+</div>
+
+<div class="card">
+<h2>çıkarılan ilginç stringler</h2>
+<div class="list" id="strList"></div>
+</div>
+</div>
+
+<div class="foot">0xcheatcscanner · <b>yerel</b> analiz · veri dışarı çıkmaz</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var $=function(id){return document.getElementById(id)};
+var drop=$("drop"), fileInput=$("file"), scanBtn=$("scanBtn"), clearBtn=$("clearBtn");
+var copyBtn=$("copyBtn"), jsonBtn=$("jsonBtn");
+var report=$("report"), prog=$("prog"), bar=$("bar");
+var dropBig=$("dropBig"), dropSub=$("dropSub");
+var currentBytes=null, currentName="", currentSize=0;
+var scanning=false, lastResult=null;
+
+var CHEAT_STRINGS=[
+"aimbot","aim assist","aimassist","aim-assist","autoaim","auto aim",
+"wallhack","wall hack","wall-hack","wh","esp","esp box","espbox","box esp",
+"triggerbot","trigger bot","trigger-bot","trig","trigbot",
+"bhop","bunnyhop","bunny hop","autobhop","auto bhop",
+"speedhack","speed hack","speed-hack","timescale","time scale",
+"norecoil","no recoil","no-recoil","recoil control","recoilcontrol","rcs",
+"radarhack","radar hack","radar-hack","radar hack",
+"chams","cham","glowhack","glow hack","glow","glow esp",
+"magicbullet","magic bullet","magic-bullet","magicbullet",
+"autoshoot","auto shoot","auto-shoot","silent aim","silentaim","silent-aim",
+"flickbot","flick bot","flick-shot","flickshot",
+"cavebot","cave bot","pixelbot","pixel bot",
+"autoclicker","auto clicker","autoclick","auto-click",
+"macro","macros","keymacro","key macro",
+"memhack","memory hack","memory-hack",
+"cheatengine","cheat engine","cheat-engine","cheatengine",
+"easyanticheat","easy anti-cheat","easyanti","eac","eac-bypass","eacbypass",
+"battleye","battleye","battleye bypass","be bypass","bebypass",
+"vanguard","valkyrie","vgc","vgk",
+"vac","vac bypass","vacbypass","vac3",
+"ricochet","ricochetac","ricochet ac",
+"gameguard","nprotect","nprotect gameguard",
+"faceit","faceit ac","faceitac","esportal","esea","fpl",
+"kernel driver","kernel-driver","kdmapper","kdmapper.exe","dsefix",
+"driver load","driverload","service control","sc create","sc start",
+"\\\\.\\\\","\\\\\\\\.\\\\","\\\\?\\\\","global\\\\","namedpipe",
+"hwid","hwid spoofer","hwidspoofer","serial spoofer","disk spoofer","smbios","serial spoof","mac spoof",
+"spoofer","spoofer","efi spoofer","efi","uefi",
+"antidebug","anti-debug","antivm","anti-vm","antisanbox","anti-sandbox",
+"sandbox detect","vm detect","vmbox","vmware detect","vbox detect",
+"isdebuggerpresent","checkremotedebuggerpresent","ntqueryinformationprocess",
+"ntsetinformationthread","hidefromdebugger","peb","beingdebugged",
+"ntglobalflag","heapflags","ntqueryobject","processdebugport",
+"processdebugobjecthandle","processdebugflags","debugport","debugobject",
+"obfuscat","obfuscated","obfuscation","packed","packer","crypter","crypted",
+"encrypt string","xor str","xorkey","xor key","xorkey","rol","ror",
+"virtualprotect","virtualprotectex","virtualalloc","virtualallocex",
+"virtualfree","virtualquery","flushinstructioncache",
+"createremotethread","createremotethreadex","ntcreatethreadex","rtlcreatethread",
+"queueuserapc","setthreadcontext","getthreadcontext","suspendthread","resumethread",
+"ntunmapviewofsection","ntmapviewofsection","zwmapviewofsection","zwunmapviewofsection",
+"writeprocessmemory","readprocessmemory","ntwritevirtualmemory","ntreadvirtualmemory",
+"zwritevirtualmemory","zwreadvirtualmemory","openprocess","ntopenprocess",
+"duplicatehandle","ntduplicateobject","getcurrentprocess",
+"loadlibrary","loadlibrarya","loadlibraryw","loadlibraryex","getprocaddress",
+"getmodulehandle","getmodulehandlea","getmodulehandlew","getmodulefilename",
+"manualmap","manual map","manual-map","reflective","reflective dll","reflectivedll",
+"injector","inject","injection","dll injection","dllinject","dll-inject",
+"shellcode","shellcode runner","shellcoderunner","scrun",
+"setwindowshookex","setwindowshookexa","setwindowshookexw","unhookwindowshookex",
+"getasynckeystate","getkeystate","getkeystate","getkeyname",
+"keybd_event","sendinput","mouse_event","rawinput","rawinput",
+"lowlevelkeyboardproc","lowlevelmouseproc","wh_keyboard_ll","wh_mouse_ll",
+"dxgi","d3d11","d3d12","opengl32","swapchain","swapchain","present hook","presenthook",
+"imgui","imgui overlay","overlay","external overlay","internal overlay",
+"external cheat","internal cheat","external","internal",
+"draw box","draw text","drawline","drawbox",
+"hotkey","toggle key","panic key","aim key","menu key",
+"bonematrix","bone matrix","bonelist","bone list","playerlist","player list",
+"entitylist","entity list","actorlist","actor list","uworld","gworld",
+"gname","gobjects","goffset","gworld","gengine","ginstance",
+"offset dumper","offsetdumper","sdk dumper","sdkdump","sdkdumper",
+"patternscan","pattern scan","pattern scanner","ida pattern","sigscan","sig scan",
+"antidump","anti-dump","ntqueryvirtualmemory","queryvirtualmemory",
+"kernelmode","kernel mode","ring0","ring 0","ring-0",
+"syscall","syscalls","direct syscall","direct-syscall","indirect syscall","indirect-syscall",
+"hellsgate","halosgate","freshycall","tartarusgate",
+"etw","etwp","nttraceevent","etw patch","etwpatch","etw patching",
+"ntdll","ntdll.dll","kernel32.dll","user32.dll","win32u.dll",
+"ac bypass","acbypass","byfron","hyperion","byfron bypass","hyperion bypass",
+"serial key","license key","activation","crack","cracked","keygen",
+"loader","loaders","dropper","droppers","stager","stager",
+"persistence","run key","runkey","schtasks","task scheduler","startup folder","startup",
+"lsass","lsa","credential","credentials","passwords","passwords","browser","cookie","cookies",
+"discord webhook","webhook","telegram bot","telegram bot","bot token","bot token",
+"panel url","panelurl","auth key","authkey","hwid lock","hwidlock","hwid check",
+"expiry","expire","subscription","sub check","subcheck",
+"loader config","loaderconfig","config.json","config.ini","cfg","settings",
+"update checker","updater","autoupdate","auto-update","auto update"
+];
+
+var PY_CHEAT_STRINGS=[
+"pymem","pymem.process","pymem.memory","pywin32","win32process","win32api","win32con","ctypes.windll","ctypes.cdll","ctypes.oledll",
+"readprocessmemory","writeprocessmemory","openprocess","virtualalloc","virtualprotect",
+"createremotethread","loadlibrary","getprocaddress","closehandle",
+"kernel32","user32","ntdll","ctypes","windll","cdll","oledll",
+"memory.read","memory.write","process.modules","process.open_process",
+"base_address","module_base","handle_process","allocate","protect",
+"overlay","imgui","pyimgui","pydirectinput","pyautogui","keyboard","mouse","pynput",
+"aimbot","esp","wallhack","triggerbot","bhop","speedhack","norecoil",
+"cheatengine","ce","scanmem","memoryscan","pointer","offsets",
+"threading","multiprocessing","ctypes.c_int","ctypes.c_void",
+"structures","winstructs","pefile","pefile.pe","macholib","lief",
+"capstone","unicorn","keystone","frida","pyfrida","frida.core",
+"requests","urllib","http.client","socket","websocket","discord","webhook",
+"telegram","bot","token","apikey","auth","login","hwid","license","subscription",
+"base64","marshal","zlib","lzma","bz2","xor","aes","chacha",
+"exec(","eval(","compile(","__import__","importlib","getattr","setattr",
+"subprocess","popen","os.system","os.popen","shell=true","cmd.exe","powershell",
+"registry","winreg","hkey_","regsetvalue","regopenkey",
+"schtasks","task scheduler","startup","run","services","sc create",
+"kernel32.virtualalloc","kernel32.virtualprotect","kernel32.writeprocessmemory",
+"kernel32.createremotethread","kernel32.getprocaddress","kernel32.loadlibrary",
+"user32.getasynckeystate","user32.setwindowshookex","user32.mouse_event","user32.keybd_event",
+"ntdll.ntallocatevirtualmemory","ntdll.ntprotectvirtualmemory","ntdll.ntwritevirtualmemory",
+"ntdll.ntreadvirtualmemory","ntdll.ntqueryinformationprocess","ntdll.ntsetinformationthread"
+];
+
+var JS_CHEAT_STRINGS=[
+"cheat","aimbot","esp","wallhack","triggerbot","bhop","speedhack","norecoil",
+"getusermedia","canvas","drawimage","getimagedata","pixel","screenshot",
+"document.cookie","localstorage","sessionstorage","indexeddb","web_sql",
+"fetch","xmlhttprequest","websocket","axios","http.request","https.request",
+"eval(","new function","function(","setinterval","settimeout",
+"base64","atob","btoa","btoa(atob","charcodeat","fromcharcode",
+"crypto","subtle","aes","rsa","xor","rot13","caesar",
+"webhook","discord.com/api/webhooks","telegram","api.telegram.org","bot",
+"token","apikey","auth","login","hwid","license","subscription",
+"obfuscator","javascript-obfuscator","uglify","terser",
+"proxy","websocket","socket.io","bridge","inject","override",
+"prototype","__proto__","constructor","windows","chrome","navigator",
+"clipboard","readtext","writetext","permissions","notification",
+"electron","nodeintegration","require('fs')","require('child_process')",
+"require('net')","require('http')","require('https')","require('vm')",
+"process.env","process.binding","process.dlopen","process.mainmodule"
+];
+
+var BAT_CHEAT_STRINGS=[
+"powershell","-enc","-encodedcommand","frombase64string","-nop","-noprofile","-w hidden","-windowstyle hidden",
+"cmd.exe /c","cmd /c","start /b","start /min","start /wait",
+"reg add","reg delete","reg query","hkey_","schtasks","at ","sc create","sc start","sc stop","sc delete",
+"net user","net localgroup","net share","net start","net stop",
+"taskkill","tasklist","wmic","whoami","ipconfig","systeminfo","netstat","route","arp","nslookup",
+"ping","tracert","telnet","ftp","bitsadmin","certutil","curl","wget","invoke-webrequest","iwr",
+"copy ","xcopy","robocopy","move ","del ","rmdir","mkdir","attrib","icacls","takeown",
+"vssadmin","wbadmin","bcdedit","diskpart","format ","cipher","manage-bde",
+"rundll32","regsvr32","mshta","msiexec","wscript","cscript","installutil","regasm","regsvcs",
+"msbuild","cmstp","forfiles","pcalua","explorer","conhost","dllhost","svchost",
+"base64","certutil -decode","certutil -urlcache","bitsadmin /transfer",
+"http://","https://","ftp://","\\\\","temp\\","%temp%","%appdata%","%localappdata%","%programdata%","%userprofile%",
+"keylogger","screenshot","webcam","clipboard","password","credential","cookie","token"
+];
+
+var PS_CHEAT_STRINGS=[
+"invoke-expression","iex","invoke-webrequest","iwr","downloadstring","downloadfile","downloaddata",
+"frombase64string","tobase64string","[convert]","[system.convert]",
+"bypass","-executionpolicy bypass","-ep bypass","-nop","-noprofile","-noninteractive","-w hidden","-windowstyle hidden",
+"amsi","amsiutils","amsicontext","amsiscanbuffer","amsiinitfailed",
+"add-type","assembly","reflect","system.reflection","loadfile","loadfrom",
+"get-process","get-service","get-childitem","get-content","set-content","out-file",
+"start-process","new-object","net.webclient","system.net.webclient",
+"invoke-command","enter-pssession","new-pssession","pssession",
+"set-mppreference","add-mppreference","exclusion","defender","enable-psremoting",
+"reg add","hkey_","schtasks","startup","run","wmi","wmic","cim",
+"get-wmiobject","invoke-wmimethod","win32_process","win32_service",
+"lsass","mimikatz","sekurlsa","kerberos","ntds","sam","system","security",
+"ticket","golden","silver","dcsync",
+"download","upload","exfil","callback","beacon","c2","webhook","discord","telegram",
+"token","api","auth","hwid","license","cheat","aimbot","esp","hack"
+];
+
+var VBS_CHEAT_STRINGS=[
+"createobject","wscript.shell","scripting.filesystemobject","adodb.stream","msxml2.xmlhttp","microsoft.xmlhttp",
+"winhttp.winhttprequest.5.1","shell.application","wmi","winmgmts","getobject",
+"shellexecute","regwrite","regread","regdelete",
+"hkey_","schtasks","startup","temp","appdata",
+"download","upload","http://","https://","frombase64string","base64","decode","encode",
+"eval","execute","executeglobal","chrw","chr","strreverse","split","join",
+"sendkeys","keylogger","screenshot","clipboard","password","credential","cookie","token"
+];
+
+var ANTI_VM_STRINGS=[
+"vmware","virtualbox","vbox","vmtools","vmtoolsd","vboxservice","vboxguest",
+"qemu","xen","kvm","parallels","hyper-v","hyperv","virtual machine",
+"sbiedll","sandboxie","sbie","wine_get_version","wine","wine_get_unix_file_name",
+"vmwaretray","vmwareuser","vmware-vmx","vmsrvc","vmusrvc",
+"innotek gmbh","innotek","oracle corporation","virtual box",
+"red hat","redhat","bochs","bochs bios",
+"snapshot","vmtools","vmci","vmhgfs","vmware shared"
+];
+
+var PACKER_SIGS=[
+{name:"UPX",sig:[0x55,0x50,0x58,0x21]},
+{name:"UPX0",sig:[0x55,0x50,0x58,0x30]},
+{name:"MPRESS",sig:[0x4D,0x50,0x52,0x45,0x53,0x53]},
+{name:"Themida/WinLicense",sig:[0x2E,0x74,0x68,0x65,0x6D,0x69,0x64,0x61]},
+{name:"VMProtect",sig:[0x2E,0x76,0x6D,0x70,0x72,0x6F,0x74,0x65,0x63,0x74]},
+{name:"Enigma Protector",sig:[0x2E,0x65,0x6E,0x69,0x67,0x6D,0x61]},
+{name:"ASPack",sig:[0x41,0x53,0x50,0x61,0x63,0x6B]},
+{name:"PECompact",sig:[0x50,0x45,0x43,0x6F,0x6D,0x70,0x61,0x63,0x74]},
+{name:"PEtite",sig:[0x50,0x45,0x74,0x69,0x74,0x65]},
+{name:"NsPack",sig:[0x4E,0x73,0x50,0x61,0x63,0x6B]},
+{name:"MEW",sig:[0x4D,0x45,0x57]},
+{name:"FSG",sig:[0x46,0x53,0x47,0x21]},
+{name:"yoda's Protector",sig:[0x59,0x6F,0x64,0x61]},
+{name:"Obsidium",sig:[0x4F,0x62,0x73,0x69,0x64,0x69,0x75,0x6D]},
+{name:"Armadillo",sig:[0x41,0x72,0x6D,0x61,0x64,0x69,0x6C,0x6C,0x6F]},
+{name:"PEBundle",sig:[0x50,0x45,0x42,0x75,0x6E,0x64,0x6C,0x65]},
+{name:"Petite",sig:[0x50,0x65,0x74,0x69,0x74,0x65]},
+{name:"WinUpack",sig:[0x55,0x70,0x61,0x63,0x6B]},
+{name:"RLPack",sig:[0x52,0x4C,0x50,0x61,0x63,0x6B]},
+{name:"Crypter (custom)",sig:[0x43,0x72,0x79,0x70,0x74,0x65,0x72]}
+];
+
+var YARA_PATTERNS=[
+{name:"cheat_loader_prologue",sig:[0x55,0x8B,0xEC,0x83,0xEC]},
+{name:"anti_debug_jump",sig:[0x0F,0x84]},
+{name:"anti_debug_je",sig:[0x74,0x0A,0x6A,0x00]},
+{name:"xor_decode_loop",sig:[0x30,0x04,0x0A,0xFE,0xC1]},
+{name:"shellcode_jmp_esp",sig:[0xFF,0xE4]},
+{name:"shellcode_jmp_esi",sig:[0xFF,0xE6]},
+{name:"shellcode_call_pop",sig:[0xE8,0x00,0x00,0x00,0x00,0x5D]},
+{name:"peb_read_fs30",sig:[0x64,0xA1,0x30,0x00,0x00,0x00]},
+{name:"peb_read_gs60",sig:[0x65,0x48,0x8B,0x04,0x25,0x60,0x00,0x00,0x00]},
+{name:"syscall_stub",sig:[0xB8,0x00,0x00,0x00,0x00,0x0F,0x05]},
+{name:"syscall_direct",sig:[0x4C,0x8B,0xD1,0xB8]}
+];
+
+var API_IMPORT_SETS={
+injection:["createremotethread","createremotethreadex","ntcreatethreadex","rtlcreatethread","queueuserapc","setthreadcontext","suspendthread","resumethread","virtualalloc","virtualallocex","virtualprotect","virtualprotectex","writeprocessmemory","ntwritevirtualmemory","zwritevirtualmemory","ntmapviewofsection","zwmapviewofsection","ntunmapviewofsection","loadlibrarya","loadlibraryw","loadlibraryexa","loadlibraryexw","getprocaddress","getmodulehandlea","getmodulehandlew"],
+memory:["readprocessmemory","writeprocessmemory","ntreadvirtualmemory","ntwritevirtualmemory","zwreadvirtualmemory","zwwritevirtualmemory","openprocess","ntopenprocess","duplicatehandle","ntduplicateobject","virtualquery","virtualqueryex","ntqueryvirtualmemory"],
+anti_debug:["isdebuggerpresent","checkremotedebuggerpresent","ntqueryinformationprocess","ntsetinformationthread","ntqueryobject","outputdebugstringa","outputdebugstringw","processdebugport","processdebugobjecthandle","processdebugflags","debugactiveprocess","debugbreak","ntdebugactiveprocess"],
+hooking:["setwindowshookexa","setwindowshookexw","unhookwindowshookex","getasynckeystate","getkeystate","getkeyname","keybd_event","sendinput","mouse_event","rawinput","registerrawinputdevices","getrawinputdata","lowlevelkeyboardproc","lowlevelmouseproc","setwindowshookex"],
+process_enum:["createtoolhelp32snapshot","process32first","process32next","process32firstw","process32nextw","module32first","module32next","enumprocesses","enumprocessmodules","getprocessimagefilename","queryfullprocessimage"],
+driver:["ntloaddriver","zwloaddriver","createservice","openscmanager","startservice","controlservice","deleteservice","servicecontrol","ntunloaddriver"],
+network:["wsastartup","wsaconnect","wsasend","wsarecv","getaddrinfo","internetopen","internetopenurl","internetconnect","internetreadfile","urldownloadtofile","urldownloadtofilea","winhttpopen","winhttpconnect","winhttpsendrequest","winhttpreaddata","winhttpopenrequest","winhttpreceiveresponse"],
+registry:["regopenkey","regopenkeyex","regopenkeyexa","regopenkeyexw","regqueryvalueex","regqueryvalueexa","regqueryvalueexw","regsetvalueex","regsetvalueexa","regsetvalueexw","regcreatekeyex","regcreatekeyexa","regcreatekeyexw","regdeletekey","regdeletevalue","ntopenkey","ntsetvaluekey"],
+crypto:["cryptencrypt","cryptdecrypt","cryptderivekey","cryptgenkey","crypthashdata","bcryptencrypt","bcryptdecrypt","bcryptgenrandom","rnghashdata","bcryptopenalgorithmprovider","bcryptgeneratesymmetrickey","bcryptdestroykey"],
+persistence:["createservicea","createservicew","startservicea","startservicew","schtasks","registertask","settask","regsetvalue","copyfile","movefile","createprocessa","createprocessw"]
+};
+
+var GHOST_APIS=[
+"ntcreatethread","ntcreatethreadex","ntallocatevirtualmemory","ntprotectvirtualmemory",
+"ntwritevirtualmemory","ntreadvirtualmemory","ntmapviewofsection","ntunmapviewofsection",
+"zwcreatethread","zwcreatethreadex","zwallocatevirtualmemory","zwprotectvirtualmemory",
+"zwritevirtualmemory","zwreadvirtualmemory","zwmapviewofsection","zwunmapviewofsection",
+"rtlcreateuserthread","rtlcreatethread","rtlallocateheap","rtlcreateheap",
+"ntqueueapcthread","queueuserapc",
+"ntsetcontextthread","ntgetcontextthread","setthreadcontext","getthreadcontext",
+"ntsuspendthread","ntresumethread","suspendthread","resumethread",
+"ntopenprocess","ntduplicateobject","duplicatehandle",
+"ntqueryinformationprocess","ntsetinformationthread","ntqueryobject",
+"ntqueryvirtualmemory","ntqueryinformationthread",
+"ntloaddriver","ntunloaddriver","zwloaddriver","zwunloaddriver",
+"ntcreatefile","ntopenfile","ntreadfile","ntwritefile","ntclose",
+"ntcreatesection","ntopensection","ntquerydirectoryfile","ntqueryattributesfile",
+"rtlgetversion","rtlinitunicodestring","rtlentercriticalsection",
+"ntdelayexecution","ntyieldexecution","nttestalert",
+"ntraiseharderror","ntterminateprocess","ntterminatethread"
+];
+
+var KNOWN_WINDOWS_DLLS=[
+"kernel32.dll","user32.dll","gdi32.dll","ntdll.dll","advapi32.dll","shell32.dll",
+"ole32.dll","oleaut32.dll","comctl32.dll","comdlg32.dll","winmm.dll","wininet.dll",
+"winhttp.dll","ws2_32.dll","wsock32.dll","crypt32.dll","bcrypt.dll","ncrypt.dll",
+"secur32.dll","netapi32.dll","wtsapi32.dll","iphlpapi.dll","dnsapi.dll","version.dll",
+"psapi.dll","dbghelp.dll","shlwapi.dll","urlmon.dll","uxtheme.dll","dwmapi.dll",
+"d3d9.dll","d3d10.dll","d3d11.dll","d3d12.dll","dxgi.dll","opengl32.dll","glu32.dll",
+"msvcrt.dll","msvcp60.dll","vcruntime140.dll","msvcp140.dll","ucrtbase.dll",
+"api-ms-win-crt-runtime-l1-1-0.dll","api-ms-win-crt-heap-l1-1-0.dll",
+"rpcrt4.dll","setupapi.dll","cfgmgr32.dll","powrprof.dll","userenv.dll","profapi.dll",
+"winspool.drv","mpr.dll","wininet.dll","cryptbase.dll","sspicli.dll","winsta.dll",
+"msimg32.dll","usp10.dll","imm32.dll","win32u.dll","gdiplus.dll"
+];
+
+var SUSPICIOUS_TLDS=[".ru",".su",".onion",".top",".xyz",".pw",".cc",".tk",".gq",".ml",".cf"];
+var SUSPICIOUS_EXT=[".exe",".dll",".scr",".bat",".cmd",".ps1",".vbs",".js",".jar",".lnk",".hta",".msi"];
+var FILENAME_EXT=[".exe",".dll",".sys",".scr",".bin",".com",".cpl",".js",".json",".txt",".ini",".cfg",".log",".tmp",".dat",".xml",".yml",".yaml",".md",".py",".rb",".sh",".bat",".cmd",".ps1",".vbs",".lnk",".hta",".msi",".ocx",".drv",".pdb",".lib",".obj",".png",".jpg",".jpeg",".gif",".bmp",".ico",".svg",".mp3",".mp4",".wav",".avi",".zip",".rar",".7z",".tar",".gz",".pdf",".doc",".docx",".xls",".xlsx",".ppt",".pptx"];
+var KNOWN_SECTION_NAMES=[".text",".data",".rdata",".bss",".idata",".edata",".rsrc",".reloc",".tls",".pdata",".xdata",".debug",".rdata",".CRT",".didat"];
+var MAX_STRING_SAMPLE=50000;
+var SHA_CHUNK=1048576;
+var OVERLAY_STRING_LIMIT=5242880;
+var OVERLAY_ENTROPY_LIMIT=10485760;
+var HUGE_FILE=500*1024*1024;
+var MAX_ARCHIVE_MEMBERS=500;
+var MAX_MEMBER_SIZE=50*1024*1024;
+var MAX_INFLATE_SIZE=200*1024*1024;
+var TEXT_EXTS=[".py",".pyw",".js",".mjs",".cjs",".ps1",".psm1",".psd1",".bat",".cmd",".vbs",".vbe",".json",".txt",".cfg",".ini",".xml",".yml",".yaml",".md",".csv",".log",".conf",".sh",".bash",".zsh",".html",".htm",".css",".java",".rb",".php",".pl",".lua",".go",".rs",".c",".cc",".cpp",".h",".hpp",".cs",".sql",".env",".gitignore"];
+var SCRIPT_EXTS=[".py",".pyw",".js",".mjs",".cjs",".ps1",".psm1",".psd1",".bat",".cmd",".vbs",".vbe"];
+var ARCHIVE_EXTS=[".zip",".tar",".gz",".tgz",".7z",".rar"];
+
+function readFile(f){
+return new Promise(function(res,rej){
+var r=new FileReader();
+r.onload=function(){res(new Uint8Array(r.result))};
+r.onerror=function(){rej(r.error)};
+r.readAsArrayBuffer(f);
+});
+}
+
+function u16(b,o){return b[o]|(b[o+1]<<8)}
+function u32(b,o){return (b[o]|(b[o+1]<<8)|(b[o+2]<<16)|(b[o+3]<<24))>>>0}
+function u64(b,o){return u32(b,o)+u32(b,o+4)*4294967296}
+
+function readCString(b,o,max){
+var s="",i=o;
+while(i<b.length&&i<o+max&&b[i]!==0){s+=String.fromCharCode(b[i]);i++}
+return s;
+}
+
+function hex(n,w){
+n=n>>>0;
+var s=n.toString(16).toUpperCase();
+while(s.length<w)s="0"+s;
+return s;
+}
+
+function entropy(bytes){
+if(bytes.length===0)return 0;
+var freq=new Array(256).fill(0),i;
+for(i=0;i<bytes.length;i++)freq[bytes[i]]++;
+var e=0,n=bytes.length;
+for(i=0;i<256;i++){if(freq[i]){var p=freq[i]/n;e-=p*Math.log2(p)}}
+return e;
+}
+
+function findStrings(bytes,minLen,maxCount){
+var out=[],cur="",start=0,i,c;
+var cap=maxCount||Infinity;
+for(i=0;i<bytes.length;i++){
+c=bytes[i];
+if(c>=32&&c<127){if(cur.length===0)start=i;cur+=String.fromCharCode(c)}
+else{
+if(cur.length>=minLen){out.push({off:start,s:cur});if(out.length>=cap)return out}
+cur="";
+}
+}
+if(cur.length>=minLen)out.push({off:start,s:cur});
+return out;
+}
+
+function findWideStrings(bytes,minLen,maxCount){
+var out=[],i,cur="",start=0;
+var cap=maxCount||Infinity;
+for(i=0;i+1<bytes.length;i++){
+var lo=bytes[i],hi=bytes[i+1];
+if(hi===0&&lo>=32&&lo<127){if(cur.length===0)start=i;cur+=String.fromCharCode(lo);i++}
+else{
+if(cur.length>=minLen){out.push({off:start,s:cur});if(out.length>=cap)return out}
+cur="";
+}
+}
+if(cur.length>=minLen)out.push({off:start,s:cur});
+return out;
+}
+
+function parsePE(bytes){
+if(bytes.length<64)return {ok:false,reason:"dosya 64 bayttan küçük"};
+if(bytes[0]!==0x4D||bytes[1]!==0x5A)return {ok:false,reason:"MZ imzası yok — PE değil"};
+var e_lfanew=u32(bytes,0x3C);
+if(e_lfanew+24>bytes.length)return {ok:false,reason:"e_lfanew aralık dışı"};
+if(bytes[e_lfanew]!==0x50||bytes[e_lfanew+1]!==0x45||bytes[e_lfanew+2]!==0||bytes[e_lfanew+3]!==0)
+return {ok:false,reason:"PE imzası yok — PE değil"};
+var coff=e_lfanew+4;
+var machine=u16(bytes,coff);
+var numSections=u16(bytes,coff+2);
+var timestamp=u32(bytes,coff+4);
+var optSize=u16(bytes,coff+16);
+var characteristics=u16(bytes,coff+18);
+var opt=coff+20;
+if(opt+96>bytes.length)return {ok:false,reason:"optional header aralık dışı"};
+var magic=u16(bytes,opt);
+var is64=magic===0x20B;
+if(magic!==0x10B&&magic!==0x20B)return {ok:false,reason:"bilinmeyen optional header magic: 0x"+hex(magic,4)};
+var entry=u32(bytes,opt+16);
+var imageBase=is64?u64(bytes,opt+24):u32(bytes,opt+28);
+var subsystem=u16(bytes,opt+68);
+var dllChars=u16(bytes,opt+70);
+var numRva=u32(bytes,opt+(is64?108:92));
+var dataDirOff=opt+(is64?112:96);
+var importRva=0,importSize=0,resourceRva=0,resourceSize=0,relocRva=0,relocSize=0,tlsRva=0,tlsSize=0,debugRva=0,debugSize=0,clrRva=0,clrSize=0,securityRva=0,securitySize=0,exportRva=0,exportSize=0;
+if(numRva>0&&dataDirOff+8<=bytes.length){exportRva=u32(bytes,dataDirOff);exportSize=u32(bytes,dataDirOff+4)}
+if(numRva>1&&dataDirOff+8<=bytes.length){importRva=u32(bytes,dataDirOff+8);importSize=u32(bytes,dataDirOff+12)}
+if(numRva>1&&dataDirOff+16<=bytes.length){resourceRva=u32(bytes,dataDirOff+16);resourceSize=u32(bytes,dataDirOff+20)}
+if(numRva>4&&dataDirOff+40<=bytes.length){securityRva=u32(bytes,dataDirOff+40);securitySize=u32(bytes,dataDirOff+44)}
+if(numRva>5&&dataDirOff+48<=bytes.length){relocRva=u32(bytes,dataDirOff+48);relocSize=u32(bytes,dataDirOff+52)}
+if(numRva>6&&dataDirOff+56<=bytes.length){debugRva=u32(bytes,dataDirOff+56);debugSize=u32(bytes,dataDirOff+60)}
+if(numRva>8&&dataDirOff+72<=bytes.length){tlsRva=u32(bytes,dataDirOff+72);tlsSize=u32(bytes,dataDirOff+76)}
+if(numRva>14&&dataDirOff+120<=bytes.length){clrRva=u32(bytes,dataDirOff+120);clrSize=u32(bytes,dataDirOff+124)}
+var secOff=opt+optSize;
+var sections=[];
+for(var i=0;i<numSections;i++){
+var so=secOff+i*40;
+if(so+40>bytes.length)break;
+var name=readCString(bytes,so,8).replace(/\0/g,"");
+var vsize=u32(bytes,so+8);
+var vaddr=u32(bytes,so+12);
+var rawSize=u32(bytes,so+16);
+var rawPtr=u32(bytes,so+20);
+var secChars=u32(bytes,so+36);
+sections.push({name:name,vsize:vsize,vaddr:vaddr,rawSize:rawSize,rawPtr:rawPtr,chars:secChars,rawEnd:rawPtr+rawSize});
+}
+var lastRawEnd=0;
+for(var ls=0;ls<sections.length;ls++){if(sections[ls].rawEnd>lastRawEnd)lastRawEnd=sections[ls].rawEnd}
+var overlayOffset=lastRawEnd;
+var overlaySize=bytes.length-lastRawEnd>0?bytes.length-lastRawEnd:0;
+var imports=[];
+if(importRva){
+var impOff=rvaToOffset(importRva,sections);
+if(impOff>=0){
+var idx=impOff,guard=0;
+while(idx+20<=bytes.length&&guard<1024){
+var origFirstThunk=u32(bytes,idx);
+var nameRva=u32(bytes,idx+12);
+var firstThunk=u32(bytes,idx+16);
+if(origFirstThunk===0&&nameRva===0&&firstThunk===0)break;
+var dllName="";
+if(nameRva){
+var dllOff=rvaToOffset(nameRva,sections);
+if(dllOff>=0)dllName=readCString(bytes,dllOff,256);
+}
+imports.push({dll:dllName,thunk:origFirstThunk||firstThunk});
+idx+=20;guard++;
+}
+}
+}
+var importFuncs=[];
+var ordinalCount=0;
+var stride=is64?8:4;
+for(var j=0;j<imports.length;j++){
+var tOff=rvaToOffset(imports[j].thunk,sections);
+if(tOff<0)continue;
+var k=0;
+while(tOff+k*stride+stride<=bytes.length&&k<4096){
+var val=is64?u64(bytes,tOff+k*stride):u32(bytes,tOff+k*stride);
+if(val===0)break;
+var isOrdinal=is64?(val&0x8000000000000000)!==0:(val&0x80000000)!==0;
+if(isOrdinal){ordinalCount++;importFuncs.push({dll:imports[j].dll,fn:"#ordinal_"+String(val&0xFFFF),ordinal:true})}
+else{
+var hintRva=(val&0x7FFFFFFF)>>>0;
+var hintOff=rvaToOffset(hintRva,sections);
+if(hintOff>=0){
+var fn=readCString(bytes,hintOff+2,256);
+if(fn)importFuncs.push({dll:imports[j].dll,fn:fn});
+}
+}
+k++;
+}
+}
+var exports=[];
+if(exportRva){
+var expOff=rvaToOffset(exportRva,sections);
+if(expOff>=0&&expOff+40<=bytes.length){
+var numNames=u32(bytes,expOff+24);
+var addrNamesRva=u32(bytes,expOff+32);
+if(numNames>0&&numNames<50000){
+var namesOff=rvaToOffset(addrNamesRva,sections);
+if(namesOff>=0){
+for(var en=0;en<numNames&&en<1000;en++){
+if(namesOff+en*4+4>bytes.length)break;
+var nameRva2=u32(bytes,namesOff+en*4);
+var nameOff2=rvaToOffset(nameRva2,sections);
+if(nameOff2>=0){
+var ename=readCString(bytes,nameOff2,256);
+if(ename)exports.push(ename);
+}
+}
+}
+}
+}
+}
+var tlsCallbacks=[];
+if(tlsRva){
+var tlsOff=rvaToOffset(tlsRva,sections);
+if(tlsOff>=0&&tlsOff+40<=bytes.length){
+var cbVa=is64?u64(bytes,tlsOff+24):u32(bytes,tlsOff+12);
+if(cbVa){
+var cbRva=cbVa-imageBase;
+if(cbRva>0){
+var cbOff=rvaToOffset(cbRva,sections);
+if(cbOff>=0){
+var cc=0;
+var minVa=imageBase;
+var maxVa=imageBase+0x10000000;
+while(cbOff+cc*stride+stride<=bytes.length&&cc<32){
+var p=is64?u64(bytes,cbOff+cc*stride):u32(bytes,cbOff+cc*stride);
+if(p===0)break;
+if(p<minVa||p>maxVa)break;
+tlsCallbacks.push({va:p,rva:p-imageBase});cc++;
+}
+}
+}
+}
+}
+}
+var pdbPath="";
+if(debugRva){
+var dbgOff=rvaToOffset(debugRva,sections);
+if(dbgOff>=0&&dbgOff+28<=bytes.length){
+var dbgType=u32(bytes,dbgOff+12);
+var dbgSize=u32(bytes,dbgOff+16);
+var dbgRva=u32(bytes,dbgOff+20);
+var dbgPtr=u32(bytes,dbgOff+24);
+var dataPtr=(dbgPtr>0&&dbgPtr<bytes.length)?dbgPtr:rvaToOffset(dbgRva,sections);
+if(dataPtr>=0&&dataPtr+dbgSize<=bytes.length){
+var dbgStr=readCString(bytes,dataPtr,Math.min(dbgSize,512));
+if(dbgStr&&dbgStr.length>4)pdbPath=dbgStr;
+}
+}
+}
+var richHeader=false;
+for(var r=0;r<Math.min(bytes.length,1024)-4;r++){
+if(bytes[r]===0x52&&bytes[r+1]===0x69&&bytes[r+2]===0x63&&bytes[r+3]===0x68){richHeader=true;break}
+}
+return {
+ok:true,machine:machine,numSections:numSections,timestamp:timestamp,
+characteristics:characteristics,magic:magic,is64:is64,entry:entry,
+imageBase:imageBase,subsystem:subsystem,dllChars:dllChars,
+imports:imports,importFuncs:importFuncs,exports:exports,sections:sections,
+importRva:importRva,resourceRva:resourceRva,relocRva:relocRva,
+tlsRva:tlsRva,debugRva:debugRva,clrRva:clrRva,securityRva:securityRva,securitySize:securitySize,
+overlayOffset:overlayOffset,overlaySize:overlaySize,
+tlsCallbacks:tlsCallbacks,ordinalCount:ordinalCount,
+pdbPath:pdbPath,richHeader:richHeader
+};
+}
+
+function rvaToOffset(rva,sections){
+if(rva===0)return -1;
+for(var i=0;i<sections.length;i++){
+var s=sections[i];
+if(rva>=s.vaddr&&rva<s.vaddr+s.rawSize)return s.rawPtr+(rva-s.vaddr);
+}
+return -1;
+}
+
+function machineName(m){
+var map={0x14c:"x86 (i386)",0x8664:"x64 (AMD64)",0x1c0:"ARM",0xaa64:"ARM64",0x200:"IA64"};
+return map[m]||("0x"+hex(m,4));
+}
+function subsystemName(s){
+var map={1:"Native",2:"Windows GUI",3:"Windows CUI",5:"OS/2 CUI",7:"POSIX CUI",9:"Windows CE GUI",10:"EFI",11:"EFI Boot",12:"EFI Runtime",14:"Xbox",16:"Windows Boot"};
+return map[s]||("0x"+hex(s,4));
+}
+function dllCharsList(c){
+var out=[];
+if(c&0x0020)out.push("HIGH_ENTROPY_VA");
+if(c&0x0040)out.push("DYNAMIC_BASE (ASLR)");
+if(c&0x0080)out.push("FORCE_INTEGRITY");
+if(c&0x0100)out.push("NX_COMPAT");
+if(c&0x0200)out.push("NO_ISOLATION");
+if(c&0x0400)out.push("NO_SEH");
+if(c&0x0800)out.push("NO_BIND");
+if(c&0x1000)out.push("APPCONTAINER");
+if(c&0x2000)out.push("WDM_DRIVER");
+if(c&0x4000)out.push("GUARD_CF");
+if(c&0x8000)out.push("TERMINAL_SERVER_AWARE");
+return out;
+}
+function sectionFlags(c){
+var out=[];
+if(c&0x00000020)out.push("CODE");
+if(c&0x00000040)out.push("INIT_DATA");
+if(c&0x00000080)out.push("UNINIT_DATA");
+if(c&0x20000000)out.push("EXECUTE");
+if(c&0x40000000)out.push("READ");
+if(c&0x80000000)out.push("WRITE");
+return out;
+}
+
+var K256=[
+0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+];
+
+function rotr(x,n){return (x>>>n)|(x<<(32-n))}
+
+function sha256_compress(state,block){
+var w=new Array(64),i;
+for(i=0;i<16;i++){
+w[i]=(block[i*4]<<24)|(block[i*4+1]<<16)|(block[i*4+2]<<8)|(block[i*4+3]);
+}
+for(i=16;i<64;i++){
+var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);
+var s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);
+w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+}
+var a=state[0],b=state[1],c=state[2],d=state[3],e=state[4],f=state[5],g=state[6],h=state[7];
+for(i=0;i<64;i++){
+var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+var ch=(e&f)^((~e)&g);
+var t1=(h+S1+ch+K256[i]+w[i])|0;
+var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+var maj=(a&b)^(a&c)^(b&c);
+var t2=(S0+maj)|0;
+h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+}
+state[0]=(state[0]+a)|0;state[1]=(state[1]+b)|0;state[2]=(state[2]+c)|0;state[3]=(state[3]+d)|0;
+state[4]=(state[4]+e)|0;state[5]=(state[5]+f)|0;state[6]=(state[6]+g)|0;state[7]=(state[7]+h)|0;
+}
+
+function sha256_async(bytes){
+return new Promise(function(resolve){
+var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+var len=bytes.length;
+var processed=0;
+var block=new Uint8Array(64);
+var blockLen=0;
+function processChunk(){
+var end=Math.min(processed+SHA_CHUNK,len);
+while(processed<end){
+var take=Math.min(64-blockLen,end-processed);
+for(var i=0;i<take;i++)block[blockLen+i]=bytes[processed+i];
+blockLen+=take;
+processed+=take;
+if(blockLen===64){
+sha256_compress(H,block);
+blockLen=0;
+}
+}
+if(processed<len){
+setTimeout(processChunk,0);
+}else{
+finish();
+}
+}
+function finish(){
+var bitLenHi=Math.floor(len/536870912);
+var bitLenLo=(len*8)>>>0;
+if(blockLen>=56){
+for(var i=blockLen;i<64;i++)block[i]=0;
+sha256_compress(H,block);
+block=new Uint8Array(64);
+blockLen=0;
+}
+for(var j=blockLen;j<56;j++)block[j]=0;
+block[56]=(bitLenHi>>>24)&0xff;
+block[57]=(bitLenHi>>>16)&0xff;
+block[58]=(bitLenHi>>>8)&0xff;
+block[59]=bitLenHi&0xff;
+block[60]=(bitLenLo>>>24)&0xff;
+block[61]=(bitLenLo>>>16)&0xff;
+block[62]=(bitLenLo>>>8)&0xff;
+block[63]=bitLenLo&0xff;
+sha256_compress(H,block);
+var out="";
+for(var k=0;k<8;k++){
+var v=H[k]>>>0;
+var hv=v.toString(16);
+while(hv.length<8)hv="0"+hv;
+out+=hv;
+}
+resolve(out);
+}
+processChunk();
+});
+}
+
+function matchSig(bytes,sig,startOff){
+var limit=Math.min(bytes.length-sig.length+1,200000);
+var from=startOff||0;
+if(limit<=from)return -1;
+for(var i=from;i<limit;i++){
+var ok=true;
+for(var j=0;j<sig.length;j++){if(bytes[i+j]!==sig[j]){ok=false;break}}
+if(ok)return i;
+}
+return -1;
+}
+
+function detectObfuscation(bytes){
+var scores={xorLoops:0,rorRol:0,longRuns:0};
+var i;
+var limit=Math.min(bytes.length,500000);
+if(limit>3){
+for(i=0;i<limit-3;i++){
+var a=bytes[i],b=bytes[i+1];
+if((a===0x30||a===0x34||a===0x35||a===0x32)&&b<16)scores.xorLoops++;
+if(a===0x31&&b===0xc0)scores.xorLoops++;
+if(a===0xc0&&b>=0xc0&&b<=0xc7)scores.rorRol++;
+if(a===0xd2&&b>=0xc0&&b<=0xc7)scores.rorRol++;
+if(a===0xd3&&b>=0xc0&&b<=0xc7)scores.rorRol++;
+}
+}
+var run=0,maxRun=0;
+for(i=1;i<Math.min(bytes.length,1000000);i++){
+if(bytes[i]===bytes[i-1]){run++;if(run>maxRun)maxRun=run}
+else run=0;
+}
+scores.longRuns=maxRun;
+return scores;
+}
+
+function detectPacker(bytes){
+var hits=[];
+for(var i=0;i<PACKER_SIGS.length;i++){
+var off=matchSig(bytes,PACKER_SIGS[i].sig,0);
+if(off>=0)hits.push({name:PACKER_SIGS[i].name,off:off});
+}
+return hits;
+}
+
+function detectPackerInOverlay(overlayData){
+if(!overlayData||overlayData.length===0)return [];
+var hits=[];
+for(var i=0;i<PACKER_SIGS.length;i++){
+var sig=PACKER_SIGS[i].sig;
+var limit=Math.min(overlayData.length-sig.length+1,200000);
+for(var p=0;p<limit;p++){
+var ok=true;
+for(var j=0;j<sig.length;j++){if(overlayData[p+j]!==sig[j]){ok=false;break}}
+if(ok){hits.push({name:PACKER_SIGS[i].name,off:p,inOverlay:true});break}
+}
+}
+return hits;
+}
+
+function detectYara(bytes){
+var hits=[];
+for(var i=0;i<YARA_PATTERNS.length;i++){
+var sig=YARA_PATTERNS[i].sig;
+var limit=Math.min(bytes.length-sig.length+1,1000000);
+for(var p=0;p<limit;p++){
+var ok=true;
+for(var j=0;j<sig.length;j++){if(bytes[p+j]!==sig[j]){ok=false;break}}
+if(ok){hits.push({name:YARA_PATTERNS[i].name,off:p});break}
+}
+}
+return hits;
+}
+
+function stripFilenameDomains(arr){
+var out=[];
+for(var i=0;i<arr.length;i++){
+var d=arr[i].toLowerCase();
+var isFile=false;
+for(var j=0;j<FILENAME_EXT.length;j++){
+if(d.length>FILENAME_EXT[j].length&&d.slice(-FILENAME_EXT[j].length)===FILENAME_EXT[j]){isFile=true;break}
+}
+if(!isFile)out.push(arr[i]);
+}
+return out;
+}
+
+function isKnownWindowsDll(dll){
+var d=dll.toLowerCase();
+if(d.length===0)return true;
+return KNOWN_WINDOWS_DLLS.indexOf(d)!==-1;
+}
+
+function isKnownSectionName(name){
+return KNOWN_SECTION_NAMES.indexOf(name)!==-1;
+}
+
+function formatSize(n){
+if(n<1024)return n+" B";
+if(n<1048576)return (n/1024).toFixed(1)+" KB";
+if(n<1073741824)return (n/1048576).toFixed(2)+" MB";
+return (n/1073741824).toFixed(2)+" GB";
+}
+
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]});
+}
+
+function extOf(name){
+var i=name.lastIndexOf(".");
+if(i<0)return "";
+return name.slice(i).toLowerCase();
+}
+
+function isTextExt(name){
+var e=extOf(name);
+return TEXT_EXTS.indexOf(e)!==-1;
+}
+
+function isScriptExt(name){
+var e=extOf(name);
+return SCRIPT_EXTS.indexOf(e)!==-1;
+}
+
+function isArchiveExt(name){
+var e=extOf(name);
+return ARCHIVE_EXTS.indexOf(e)!==-1;
+}
+
+function isPE(bytes){
+return bytes.length>=2&&bytes[0]===0x4D&&bytes[1]===0x5A;
+}
+
+function bytesToText(bytes,maxLen){
+var len=Math.min(bytes.length,maxLen||1048576);
+var out="",i;
+for(i=0;i<len;i++){
+var c=bytes[i];
+if(c===0)out+="\n";
+else if(c===9)out+="\t";
+else if(c===10||c===13)out+="\n";
+else if(c>=32&&c<127)out+=String.fromCharCode(c);
+else out+=" ";
+}
+return out;
+}
+
+function inflateRaw(data){
+if(typeof DecompressionStream==="undefined")return Promise.reject(new Error("DecompressionStream desteklenmiyor (eski tarayıcı)"));
+var ds=new DecompressionStream("deflate-raw");
+var stream=new Blob([data]).stream().pipeThrough(ds);
+return new Response(stream).arrayBuffer().then(function(ab){return new Uint8Array(ab)}).catch(function(e){throw new Error("inflate hatası: "+(e&&e.message||e))});
+}
+
+function inflateGzip(data){
+if(typeof DecompressionStream==="undefined")return Promise.reject(new Error("DecompressionStream desteklenmiyor (eski tarayıcı)"));
+var ds=new DecompressionStream("gzip");
+var stream=new Blob([data]).stream().pipeThrough(ds);
+return new Response(stream).arrayBuffer().then(function(ab){return new Uint8Array(ab)}).catch(function(e){throw new Error("gzip açma hatası: "+(e&&e.message||e))});
+}
+
+function parseZipEntries(bytes){
+var entries=[];
+var i=bytes.length-22;
+if(i<0)return {entries:entries,ok:false,reason:"dosya çok küçük",zip64:false};
+var found=-1;
+for(;i>=Math.max(0,bytes.length-65557);i--){
+if(bytes[i]===0x50&&bytes[i+1]===0x4B&&bytes[i+2]===0x05&&bytes[i+3]===0x06){found=i;break}
+}
+if(found<0)return {entries:entries,ok:false,reason:"EOCD bulunamadı — geçerli zip değil",zip64:false};
+var totalEntries=u16(bytes,found+10);
+var cdOffset=u32(bytes,found+16);
+var cdSize=u32(bytes,found+12);
+var zip64=(totalEntries===0xFFFF||cdOffset===0xFFFFFFFF);
+if(zip64)return {entries:entries,ok:false,reason:"ZIP64 desteklenmiyor",zip64:true};
+var idx=cdOffset;
+var count=0;
+while(idx+46<=bytes.length&&count<Math.max(totalEntries,1)&&count<MAX_ARCHIVE_MEMBERS){
+if(bytes[idx]!==0x50||bytes[idx+1]!==0x4B||bytes[idx+2]!==0x01||bytes[idx+3]!==0x02)break;
+var method=u16(bytes,idx+10);
+var crc=u32(bytes,idx+16);
+var compSize=u32(bytes,idx+20);
+var uncompSize=u32(bytes,idx+24);
+var nameLen=u16(bytes,idx+28);
+var extraLen=u16(bytes,idx+30);
+var commentLen=u16(bytes,idx+32);
+var localOff=u32(bytes,idx+42);
+var nameBytes=bytes.subarray(idx+46,idx+46+nameLen);
+var name=bytesToText(nameBytes,nameLen).trim();
+entries.push({name:name,method:method,crc:crc,compSize:compSize,uncompSize:uncompSize,localOff:localOff});
+idx+=46+nameLen+extraLen+commentLen;
+count++;
+}
+return {entries:entries,ok:true,zip64:false};
+}
+
+function readZipEntry(bytes,entry){
+if(entry.compSize===0){
+if(entry.method===0)return Promise.resolve(new Uint8Array(0));
+if(entry.method===8)return Promise.resolve(new Uint8Array(0));
+}
+var lo=entry.localOff;
+if(lo+30>bytes.length)return Promise.reject(new Error("local header aralık dışı"));
+if(bytes[lo]!==0x50||bytes[lo+1]!==0x4B||bytes[lo+2]!==0x03||bytes[lo+3]!==0x04)
+return Promise.reject(new Error("local header imzası yok"));
+var nameLen=u16(bytes,lo+26);
+var extraLen=u16(bytes,lo+28);
+var dataStart=lo+30+nameLen+extraLen;
+var dataEnd=Math.min(dataStart+entry.compSize,bytes.length);
+var data=bytes.subarray(dataStart,dataEnd);
+if(entry.method===0)return Promise.resolve(data);
+if(entry.method===8){
+if(data.length>MAX_INFLATE_SIZE)return Promise.reject(new Error("sıkıştırılmış veri çok büyük"));
+return inflateRaw(data);
+}
+return Promise.reject(new Error("desteklenmeyen zip metodu: "+entry.method));
+}
+
+function parseTarEntries(bytes){
+var entries=[];
+var off=0;
+var longName=null;
+while(off+512<=bytes.length&&entries.length<MAX_ARCHIVE_MEMBERS){
+var nameBytes=bytes.subarray(off,off+100);
+var name=bytesToText(nameBytes,100).replace(/\0.*$/,"").trim();
+var sizeOctal=bytesToText(bytes.subarray(off+124,off+136),12).replace(/\0.*$/,"").trim();
+var size=parseInt(sizeOctal,8);
+if(isNaN(size))size=0;
+var type=bytes[off+156];
+var dataStart=off+512;
+if(name.length===0&&type===0)break;
+if(type===0x4C){
+var lnSize=Math.min(size,MAX_MEMBER_SIZE);
+var lnData=bytes.subarray(dataStart,dataStart+lnSize);
+longName=bytesToText(lnData,lnSize).replace(/\0.*$/,"").trim();
+var lnBlocks=Math.ceil(size/512);
+off=dataStart+lnBlocks*512;
+continue;
+}
+if(name==="TRAILER!!!")break;
+if(longName!==null){
+name=longName;
+longName=null;
+}
+var isDir=(type===0x35||name.endsWith("/")||name.endsWith("\\"));
+if(!isDir)entries.push({name:name,size:size,type:type,dataStart:dataStart});
+var blocks=Math.ceil(size/512);
+off=dataStart+blocks*512;
+}
+return entries;
+}
+
+function readTarEntry(bytes,entry){
+var size=Math.min(entry.size,MAX_MEMBER_SIZE);
+var end=Math.min(entry.dataStart+size,bytes.length);
+var start=Math.min(entry.dataStart,bytes.length);
+return bytes.subarray(start,end);
+}
+
+function parseGzipHeader(bytes){
+if(bytes.length<10)return {ok:false,reason:"gzip başlık kısa"};
+if(bytes[0]!==0x1F||bytes[1]!==0x8B)return {ok:false,reason:"gzip imzası yok"};
+var flags=bytes[3];
+var idx=10;
+if(flags&0x04){
+if(idx+2>bytes.length)return {ok:false,reason:"FEXTRA kısa"};
+var xlen=u16(bytes,idx);idx+=2+xlen;
+}
+if(flags&0x08){
+while(idx<bytes.length&&bytes[idx]!==0)idx++;
+idx++;
+}
+if(flags&0x10){
+while(idx<bytes.length&&bytes[idx]!==0)idx++;
+idx++;
+}
+if(flags&0x02)idx+=2;
+return {ok:true,headerEnd:idx};
+}
+
+function parse7zHeader(bytes){
+if(bytes.length<32)return {ok:false,reason:"7z başlık kısa"};
+if(bytes[0]!==0x37||bytes[1]!==0x7A||bytes[2]!==0xBC||bytes[3]!==0xAF||bytes[4]!==0x27||bytes[5]!==0x1C)return {ok:false,reason:"7z imzası yok"};
+var nextHeaderSize=u64(bytes,12);
+var nextHeaderOff=u64(bytes,20);
+if(nextHeaderOff+nextHeaderSize>bytes.length)return {ok:false,reason:"7z next header aralık dışı",encrypted:!!(bytes[6]&0x80)};
+return {ok:true,nextHeaderOff:nextHeaderOff,nextHeaderSize:nextHeaderSize,encrypted:!!(bytes[6]&0x80)};
+}
+
+function parseRarHeader(bytes){
+if(bytes.length<14)return {ok:false,reason:"rar başlık kısa"};
+var sig=bytesToText(bytes.subarray(0,7),7);
+if(sig.indexOf("Rar!")!==0)return {ok:false,reason:"rar imzası yok"};
+var isRar5=sig==="Rar!\u001A\u0007\u0001\u0000";
+return {ok:true,version:isRar5?"5":"4",reason:isRar5?"rar5 — tarayıcıda açılamaz":"rar4 — tarayıcıda açılamaz"};
+}
+
+function analyzeScript(name,bytes,hash){
+var result={name:name,kind:"script",ext:extOf(name),bytes:bytes,hash:hash,detections:[],score:0,verdict:"clean",verdictLabel:"temiz",verdictParts:[]};
+var text=bytesToText(bytes,1048576);
+var lower=text.toLowerCase();
+var strHitList=[];
+var wordList=[];
+var e=extOf(name);
+if(e===".py"||e===".pyw")wordList=PY_CHEAT_STRINGS;
+else if(e===".js"||e===".mjs"||e===".cjs")wordList=JS_CHEAT_STRINGS;
+else if(e===".bat"||e===".cmd")wordList=BAT_CHEAT_STRINGS;
+else if(e===".ps1"||e===".psm1"||e===".psd1")wordList=PS_CHEAT_STRINGS;
+else if(e===".vbs"||e===".vbe")wordList=VBS_CHEAT_STRINGS;
+else wordList=CHEAT_STRINGS;
+
+var seenWord={};
+for(var i=0;i<wordList.length;i++){
+var w=wordList[i].toLowerCase();
+if(lower.indexOf(w)!==-1){
+if(!seenWord[w]){seenWord[w]=true;strHitList.push(w)}
+}
+}
+for(var i2=0;i2<CHEAT_STRINGS.length;i2++){
+var w2=CHEAT_STRINGS[i2].toLowerCase();
+if(lower.indexOf(w2)!==-1){
+if(!seenWord["c:"+w2]){seenWord["c:"+w2]=true;strHitList.push("cheat:"+w2)}
+}
+}
+
+var urls=[],ips=[],domains=[],emails=[],paths=[],registry=[],base64ish=[],b64max=0;
+var regexUrl=/https?:\/\/[^\s"'<>]+/gi;
+var regexIp=/\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+var regexDomain=/\b[a-z0-9][a-z0-9\-]{0,62}\.[a-z]{2,6}\b/gi;
+var regexEmail=/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/gi;
+var regexPath=/[a-zA-Z]:\\[^\s"'<>|]+/g;
+var regexReg=/hkey_(?:local_machine|current_user|classes_root|users|current_config)\\[^\s"'<>]+/gi;
+var regexB64=/[A-Za-z0-9+\/]{40,}={0,2}/g;
+var m1=text.match(regexUrl);if(m1)urls=m1.slice(0,50);
+var m2=text.match(regexIp);if(m2)ips=m2.slice(0,50);
+var m3=text.match(regexDomain);if(m3)domains=stripFilenameDomains(m3.slice(0,100));
+var m4=text.match(regexEmail);if(m4)emails=m4.slice(0,20);
+var m5=text.match(regexPath);if(m5)paths=m5.slice(0,20);
+var m6=text.match(regexReg);if(m6)registry=m6.slice(0,20);
+var m7=text.match(regexB64);if(m7){for(var bi=0;bi<Math.min(m7.length,50);bi++){base64ish.push(m7[bi]);if(m7[bi].length>b64max)b64max=m7[bi].length}}
+
+var suspiciousTldHits=[];
+for(var t=0;t<domains.length;t++){
+var dl=domains[t].toLowerCase();
+for(var tt=0;tt<SUSPICIOUS_TLDS.length;tt++){
+if(dl.slice(-SUSPICIOUS_TLDS[tt].length)===SUSPICIOUS_TLDS[tt]){suspiciousTldHits.push(dl);break}
+}
+}
+
+var apiHits=[];
+var memApiPatterns=["readprocessmemory","writeprocessmemory","openprocess","virtualalloc","virtualprotect","createremotethread","loadlibrary","getprocaddress"];
+for(var ma=0;ma<memApiPatterns.length;ma++){
+if(lower.indexOf(memApiPatterns[ma])!==-1)apiHits.push(memApiPatterns[ma]);
+}
+var pythonMemApis=["ctypes.windll","ctypes.cdll","windll.kernel32","windll.user32","windll.ntdll","windll.kernel32.","windll.user32.","windll.ntdll.","kernel32.readprocessmemory","kernel32.writeprocessmemory","kernel32.openprocess","kernel32.virtualalloc","kernel32.virtualprotect","kernel32.createremotethread","kernel32.loadlibrary","kernel32.getprocaddress","ntdll.ntreadvirtualmemory","ntdll.ntwritevirtualmemory","ntdll.ntallocatevirtualmemory","ntdll.ntprotectvirtualmemory"];
+for(var pma=0;pma<pythonMemApis.length;pma++){
+if(lower.indexOf(pythonMemApis[pma])!==-1){
+if(apiHits.indexOf(pythonMemApis[pma])===-1)apiHits.push(pythonMemApis[pma]);
+}
+}
+
+var codeIndicators={
+"eval/exec":/(\beval\s*\(|\bexec\s*\(|\bexecute\s*\(|\bexecuteGlobal\b)/i.test(text),
+"base64":/(base64|frombase64string|atob|btoa)/i.test(text),
+"powershell":/(powershell|pwsh)/i.test(text),
+"cmd":/(cmd\.exe|\/c\s)/i.test(text),
+"download":/(downloadstring|downloadfile|urldownloadtofile|bitsadmin|certutil\s+-urlcache|invoke-webrequest|wget\s|curl\s)/i.test(text),
+"hidden_window":/(-w\s+hidden|-windowstyle\s+hidden|-nop|-noprofile)/i.test(text),
+"registry_write":/(reg\s+add|reg\s+write|regsetvalue|hkey_local_machine)/i.test(text),
+"persistence":/(schtasks|run\s+key|startup|services|sc\s+create)/i.test(text),
+"amsi_bypass":/(amsi|amsiutils|amsicontext|amsiinitfailed)/i.test(text),
+"process_inject":/(createremotethread|ntcreatethread|virtualalloc|virtualprotect)/i.test(text)
+};
+
+var score=0;
+var verdictParts=[];
+if(strHitList.length>0){score+=Math.min(strHitList.length,20)*3;verdictParts.push("script göstergesi: "+strHitList.length)}
+if(apiHits.length>0){score+=apiHits.length*8;verdictParts.push("memory API: "+apiHits.length)}
+if(codeIndicators["eval/exec"]){score+=8;verdictParts.push("eval/exec")}
+if(codeIndicators["base64"]){score+=4;verdictParts.push("base64")}
+if(codeIndicators["powershell"]){score+=5;verdictParts.push("powershell")}
+if(codeIndicators["cmd"]){score+=3;verdictParts.push("cmd")}
+if(codeIndicators["download"]){score+=8;verdictParts.push("download")}
+if(codeIndicators["hidden_window"]){score+=4;verdictParts.push("gizli pencere")}
+if(codeIndicators["registry_write"]){score+=5;verdictParts.push("registry write")}
+if(codeIndicators["persistence"]){score+=6;verdictParts.push("persistence")}
+if(codeIndicators["amsi_bypass"]){score+=6;verdictParts.push("amsi bypass")}
+if(codeIndicators["process_inject"]){score+=8;verdictParts.push("process injection")}
+if(urls.length>0){score+=2;verdictParts.push("URL: "+urls.length)}
+if(ips.length>0){score+=2;verdictParts.push("IP: "+ips.length)}
+if(registry.length>0){score+=4;verdictParts.push("registry string: "+registry.length)}
+if(base64ish.length>0){score+=3;verdictParts.push("base64 blok: "+base64ish.length)}
+if(suspiciousTldHits.length>0){score+=4;verdictParts.push("şüpheli TLD: "+suspiciousTldHits.length)}
+score=Math.min(score,100);
+
+var verdict="clean",verdictLabel="temiz görünüyor";
+if(score>=55){verdict="bad";verdictLabel="yüksek risk — hile/taşıyıcı"}
+else if(score>=25){verdict="warn";verdictLabel="şüpheli — incele"}
+else if(score>=10){verdict="warn";verdictLabel="düşük risk — dikkat"}
+else{verdict="clean";verdictLabel="temiz görünüyor"}
+
+result.score=score;
+result.verdict=verdict;
+result.verdictLabel=verdictLabel;
+result.verdictParts=verdictParts;
+result.strHitList=strHitList;
+result.urls=urls;result.ips=ips;result.domains=domains;result.emails=emails;
+result.paths=paths;result.registry=registry;result.base64ish=base64ish;result.b64max=b64max;
+result.suspiciousTldHits=suspiciousTldHits;
+result.apiHits=apiHits;
+result.codeIndicators=codeIndicators;
+result.textSample=text.slice(0,4000);
+result.size=bytes.length;
+result.entropy=entropy(bytes);
+return result;
+}
+
+function analyzePE(name,bytes,hash){
+var result={name:name,kind:"pe",ext:extOf(name),bytes:bytes,hash:hash,detections:[],score:0,verdict:"clean",verdictLabel:"temiz",verdictParts:[]};
+var pe=parsePE(bytes);
+result.pe=pe;
+var detections=[];
+function addDet(level,cat,text){detections.push({level:level,cat:cat,text:text})}
+
+if(!pe.ok){
+addDet("warn","pe","PE parse: "+pe.reason);
+result.detections=detections;
+result.verdictLabel="PE değil";
+result.score=0;
+result.packerHits=[];result.cheatHits=[];result.antiVmHits=[];
+result.ghostApiHits=[];result.urls=[];result.ips=[];result.domains=[];
+result.emails=[];result.paths=[];result.registry=[];result.base64ish=[];
+result.suspiciousTldHits=[];result.suspiciousExtHits=[];
+result.highEntropySections=[];result.suspiciousSections=[];
+result.allStrings=[];result.importFuncs=[];result.sections=[];
+result.overlayData=null;result.obf={xorLoops:0,rorRol:0,longRuns:0};
+result.fileEntropy=entropy(bytes);result.verdictParts=[];
+result.stringTruncated=false;result.yaraHits=[];result.exports=[];
+result.unknownDlls=[];result.weirdSections=[];result.cheatClusters=[];
+result.hugeFile=bytes.length>HUGE_FILE;
+result.tlsCallbacks=[];result.pdbPath="";
+result.size=bytes.length;
+return result;
+}
+
+var allStrings=findStrings(bytes,4,MAX_STRING_SAMPLE);
+var wideStrings=findWideStrings(bytes,4,MAX_STRING_SAMPLE);
+var truncated=false;
+if(allStrings.length>=MAX_STRING_SAMPLE||wideStrings.length>=MAX_STRING_SAMPLE)truncated=true;
+var combined=[];
+for(var i=0;i<allStrings.length;i++)combined.push(allStrings[i].s);
+for(var j=0;j<wideStrings.length;j++)combined.push(wideStrings[j].s);
+var lowerCombined=combined.map(function(x){return x.toLowerCase()});
+result.stringTruncated=truncated;
+result.allStrings=combined;
+
+var overlayData=null;
+if(pe.overlaySize>0&&pe.overlayOffset<bytes.length){
+overlayData=bytes.subarray(pe.overlayOffset);
+}
+result.overlayData=overlayData;
+
+var packed=detectPacker(bytes);
+var overlayPacked=detectPackerInOverlay(overlayData);
+var hitPackerMap={},packerHits=[];
+for(var p=0;p<packed.length;p++){
+if(!hitPackerMap[packed[p].name]){hitPackerMap[packed[p].name]=true;packerHits.push(packed[p])}
+}
+for(var p2=0;p2<overlayPacked.length;p2++){
+if(!hitPackerMap[overlayPacked[p2].name]){hitPackerMap[overlayPacked[p2].name]=true;packerHits.push(overlayPacked[p2])}
+}
+result.packerHits=packerHits;
+
+var yaraHits=detectYara(bytes);
+result.yaraHits=yaraHits;
+
+var cheatWordsHit={},cheatHits=[];
+for(var k=0;k<CHEAT_STRINGS.length;k++){
+var w=CHEAT_STRINGS[k].toLowerCase();
+for(var m=0;m<lowerCombined.length;m++){
+if(lowerCombined[m].indexOf(w)!==-1){
+if(!cheatWordsHit[w]){cheatWordsHit[w]=true;cheatHits.push({word:w,found:combined[m]})}
+}
+}
+}
+for(var n=0;n<pe.importFuncs.length;n++){
+var fn=pe.importFuncs[n].fn.toLowerCase();
+for(var q=0;q<CHEAT_STRINGS.length;q++){
+var w2=CHEAT_STRINGS[q].toLowerCase();
+if(fn===w2||fn.indexOf(w2)!==-1){
+if(!cheatWordsHit["imp:"+w2]){cheatWordsHit["imp:"+w2]=true;cheatHits.push({word:w2,found:pe.importFuncs[n].dll+"!"+pe.importFuncs[n].fn,via:"import"})}
+}
+}
+}
+result.cheatHits=cheatHits;
+
+var cheatClusters=[];
+if(cheatHits.length>=3&&pe.sections.length>0){
+for(var cs=0;cs<pe.sections.length;cs++){
+var secx=pe.sections[cs];
+var secStr=findStrings(bytes.subarray(secx.rawPtr,Math.min(secx.rawPtr+secx.rawSize,secx.rawPtr+200000)),6,2000);
+var secCheat=0;
+for(var sck=0;sck<CHEAT_STRINGS.length;sck++){
+var scl=CHEAT_STRINGS[sck].toLowerCase();
+for(var scs=0;scs<secStr.length;scs++){
+if(secStr[scs].s.toLowerCase().indexOf(scl)!==-1){secCheat++;break}
+}
+}
+if(secCheat>=3)cheatClusters.push({section:secx.name,count:secCheat});
+}
+}
+result.cheatClusters=cheatClusters;
+
+var antiVmWords={},antiVmHits=[];
+for(var av=0;av<ANTI_VM_STRINGS.length;av++){
+var aw=ANTI_VM_STRINGS[av].toLowerCase();
+for(var av2=0;av2<lowerCombined.length;av2++){
+if(lowerCombined[av2].indexOf(aw)!==-1){
+if(!antiVmWords[aw]){antiVmWords[aw]=true;antiVmHits.push({word:aw,found:combined[av2]})}
+break;
+}
+}
+}
+result.antiVmHits=antiVmHits;
+
+var apiHits={};
+var apiCategories=["injection","memory","anti_debug","hooking","process_enum","driver","network","registry","crypto","persistence"];
+for(var ac=0;ac<apiCategories.length;ac++){
+var cat=apiCategories[ac];
+var catApis=API_IMPORT_SETS[cat];
+var hits=[];
+for(var ai=0;ai<catApis.length;ai++){
+var target=catApis[ai].toLowerCase();
+for(var af=0;af<pe.importFuncs.length;af++){
+if(pe.importFuncs[af].fn.toLowerCase()===target){hits.push(pe.importFuncs[af].fn);break}
+}
+}
+if(hits.length>0)apiHits[cat]=hits;
+}
+result.apiHits=apiHits;
+
+var ghostApiHits=[];
+for(var g=0;g<GHOST_APIS.length;g++){
+var gApi=GHOST_APIS[g].toLowerCase();
+for(var gi=0;gi<lowerCombined.length;gi++){
+var token=lowerCombined[gi];
+var idx=token.indexOf(gApi);
+if(idx<0)continue;
+var before=idx===0?"":token.charCodeAt(idx-1);
+var after=idx+gApi.length>=token.length?"":token.charCodeAt(idx+gApi.length);
+var isWordBefore=before<48||(before>57&&before<65)||(before>90&&before<97)||before>122;
+var isWordAfter=after<48||(after>57&&after<65)||(after>90&&after<97)||after>122;
+if(isWordBefore&&isWordAfter){
+var importedAlready=false;
+for(var gf=0;gf<pe.importFuncs.length;gf++){
+if(pe.importFuncs[gf].fn.toLowerCase()===gApi){importedAlready=true;break}
+}
+if(!importedAlready){ghostApiHits.push({api:GHOST_APIS[g],context:combined[gi]})}
+break;
+}
+}
+}
+result.ghostApiHits=ghostApiHits;
+
+var urls=[],ips=[],domains=[],emails=[],paths=[],registry=[],base64ish=[],b64max=0;
+var regexUrl=/https?:\/\/[^\s"'<>]+/gi;
+var regexIp=/\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+var regexDomain=/\b[a-z0-9][a-z0-9\-]{0,62}\.[a-z]{2,6}\b/gi;
+var regexEmail=/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/gi;
+var regexPath=/[a-zA-Z]:\\[^\s"'<>|]+/g;
+var regexReg=/hkey_(?:local_machine|current_user|classes_root|users|current_config)\\[^\s"'<>]+/gi;
+var regexB64=/[A-Za-z0-9+\/]{40,}={0,2}/g;
+for(var v=0;v<combined.length;v++){
+var s2=combined[v];
+var m1=s2.match(regexUrl);if(m1)for(var x=0;x<m1.length;x++)urls.push(m1[x]);
+var m2=s2.match(regexIp);if(m2)for(var y=0;y<m2.length;y++)ips.push(m2[y]);
+var m3=s2.match(regexDomain);if(m3)for(var z=0;z<m3.length;z++)domains.push(m3[z]);
+var m4=s2.match(regexEmail);if(m4)for(var a=0;a<m4.length;a++)emails.push(m4[a]);
+var m5=s2.match(regexPath);if(m5)for(var b=0;b<m5.length;b++)paths.push(m5[b]);
+var m6=s2.match(regexReg);if(m6)for(var c=0;c<m6.length;c++)registry.push(m6[c]);
+var m7=s2.match(regexB64);if(m7)for(var d=0;d<m7.length;d++){base64ish.push(m7[d]);if(m7[d].length>b64max)b64max=m7[d].length}
+}
+function uniq(arr){var seen={},out=[];for(var i=0;i<arr.length;i++){if(!seen[arr[i]]){seen[arr[i]]=true;out.push(arr[i])}}return out}
+urls=uniq(urls);ips=uniq(ips);domains=uniq(domains);emails=uniq(emails);paths=uniq(paths);registry=uniq(registry);base64ish=uniq(base64ish);
+domains=stripFilenameDomains(domains);
+result.urls=urls;result.ips=ips;result.domains=domains;result.emails=emails;
+result.paths=paths;result.registry=registry;result.base64ish=base64ish;
+
+var suspiciousTldHits=[];
+for(var e2=0;e2<domains.length;e2++){
+var dl=domains[e2].toLowerCase();
+for(var t2=0;t2<SUSPICIOUS_TLDS.length;t2++){
+if(dl.slice(-SUSPICIOUS_TLDS[t2].length)===SUSPICIOUS_TLDS[t2]){suspiciousTldHits.push(dl);break}
+}
+}
+result.suspiciousTldHits=suspiciousTldHits;
+
+var suspiciousExtHits=[];
+for(var e3=0;e3<combined.length;e3++){
+var cl=combined[e3].toLowerCase();
+for(var t3=0;t3<SUSPICIOUS_EXT.length;t3++){
+if(cl.indexOf(SUSPICIOUS_EXT[t3])!==-1&&cl.length<SUSPICIOUS_EXT[t3].length+32){suspiciousExtHits.push(combined[e3]);break}
+}
+}
+suspiciousExtHits=uniq(suspiciousExtHits).slice(0,20);
+result.suspiciousExtHits=suspiciousExtHits;
+
+var highEntropySections=[];
+var suspiciousSections=[];
+var weirdSections=[];
+for(var s=0;s<pe.sections.length;s++){
+var sec=pe.sections[s];
+var data=bytes.subarray(sec.rawPtr,Math.min(sec.rawPtr+sec.rawSize,bytes.length));
+var e=entropy(data);
+sec.entropy=e;
+if(e>7.2)highEntropySections.push(sec.name+" ("+e.toFixed(2)+")");
+if((sec.chars&0x80000000)&&(sec.chars&0x20000000)&&sec.name!==".text")suspiciousSections.push(sec.name);
+if(sec.name.length<=3&&sec.rawSize>0&&sec.rawSize<4096)suspiciousSections.push(sec.name+" (küçük)");
+if(sec.name==="UPX0"||sec.name==="UPX1")suspiciousSections.push(sec.name+" (UPX)");
+if(!isKnownSectionName(sec.name)&&sec.name.length>0&&sec.name.length<9)weirdSections.push(sec.name);
+}
+result.highEntropySections=highEntropySections;
+result.suspiciousSections=suspiciousSections;
+result.weirdSections=weirdSections;
+
+var unknownDlls=[];
+for(var id=0;id<pe.imports.length;id++){
+var dlln=pe.imports[id].dll;
+if(!isKnownWindowsDll(dlln)&&dlln.length>0)unknownDlls.push(dlln);
+}
+result.unknownDlls=uniq(unknownDlls);
+
+var obf=detectObfuscation(bytes);
+result.obf=obf;
+
+var fileEntropy=entropy(bytes);
+result.fileEntropy=fileEntropy;
+result.exports=pe.exports;
+result.tlsCallbacks=pe.tlsCallbacks;
+result.pdbPath=pe.pdbPath;
+result.hugeFile=bytes.length>HUGE_FILE;
+
+var score=0;
+var verdictParts=[];
+var cheatCap=Math.min(cheatHits.length,15);
+if(cheatHits.length>0){score+=cheatCap*4;verdictParts.push("hile kelimeleri: "+cheatHits.length)}
+if(apiHits.memory&&apiHits.memory.length>0){score+=25;verdictParts.push("memory API")}
+if(apiHits.injection&&apiHits.injection.length>0){score+=18;verdictParts.push("injection API")}
+if(apiHits.anti_debug&&apiHits.anti_debug.length>0){score+=12;verdictParts.push("anti-debug")}
+if(apiHits.hooking&&apiHits.hooking.length>0){score+=10;verdictParts.push("hooking")}
+if(apiHits.driver&&apiHits.driver.length>0){score+=20;verdictParts.push("driver")}
+if(apiHits.process_enum&&apiHits.process_enum.length>0){score+=8;verdictParts.push("process enum")}
+if(apiHits.network&&apiHits.network.length>0){score+=6;verdictParts.push("network")}
+if(apiHits.registry&&apiHits.registry.length>0){score+=8;verdictParts.push("registry")}
+if(apiHits.persistence&&apiHits.persistence.length>0){score+=10;verdictParts.push("persistence")}
+if(ghostApiHits.length>0){score+=Math.min(ghostApiHits.length,10)*6;verdictParts.push("gizli API: "+ghostApiHits.length)}
+if(highEntropySections.length>0){score+=12;verdictParts.push("yüksek entropi")}
+if(suspiciousSections.length>0){score+=8;verdictParts.push("şüpheli section")}
+if(urls.length>0){score+=4;verdictParts.push("URL")}
+if(ips.length>0){score+=3;verdictParts.push("IP")}
+if(registry.length>0){score+=6;verdictParts.push("registry string")}
+if(base64ish.length>0){score+=5;verdictParts.push("base64 blokları")}
+if(suspiciousTldHits.length>0){score+=6;verdictParts.push("şüpheli TLD")}
+if(antiVmHits.length>0){score+=8;verdictParts.push("anti-VM")}
+if(packerHits.length>0){score+=10;verdictParts.push("packer: "+packerHits.map(function(x){return x.name}).join(","))}
+if(yaraHits.length>0){score+=Math.min(yaraHits.length,8)*3;verdictParts.push("yara: "+yaraHits.length)}
+if(pe.tlsRva){score+=5;verdictParts.push("TLS callback")}
+if(pe.relocRva===0){score+=4;verdictParts.push("reloc yok")}
+if((pe.dllChars&0x0040)===0){score+=3;verdictParts.push("ASLR yok")}
+if(pe.ordinalCount>0){score+=6;verdictParts.push("ordinal import")}
+if(overlayData&&overlayData.length>0){score+=5;verdictParts.push("overlay: "+overlayData.length+"B")}
+if(obf.xorLoops>40){score+=5;verdictParts.push("XOR döngüleri")}
+if(obf.rorRol>20){score+=4;verdictParts.push("ROL/ROR")}
+if(obf.longRuns>200){score+=4;verdictParts.push("uzun run")}
+if(fileEntropy>7.5){score+=6;verdictParts.push("dosya entropisi yüksek")}
+if(pe.clrRva){score+=3;verdictParts.push(".NET CLR")}
+if(pe.securityRva&&pe.securitySize>0){verdictParts.push("authenticode var")}
+if(!pe.securityRva&&(pe.characteristics&0x0002)===0){score+=4;verdictParts.push("imzasız exe")}
+if(pe.pdbPath){score+=2;verdictParts.push("pdb yolu")}
+if(unknownDlls.length>0){score+=Math.min(unknownDlls.length,5)*6;verdictParts.push("bilinmeyen DLL: "+unknownDlls.length)}
+if(weirdSections.length>0){score+=Math.min(weirdSections.length,5)*3;verdictParts.push("tuhaf section ismi")}
+if(cheatClusters.length>0){score+=8;verdictParts.push("cheat kümesi")}
+score=Math.min(score,100);
+
+for(var ff=0;ff<pe.importFuncs.length;ff++){
+var fnl=pe.importFuncs[ff].fn.toLowerCase();
+if(["ntqueryinformationprocess","ntsetinformationthread","isdebuggerpresent","checkremotedebuggerpresent"].indexOf(fnl)!==-1){
+if(!apiHits.anti_debug)apiHits.anti_debug=[];
+if(apiHits.anti_debug.indexOf(pe.importFuncs[ff].fn)===-1)apiHits.anti_debug.push(pe.importFuncs[ff].fn);
+}
+}
+
+addDet("bad","cheat",cheatHits.length+" hile/cheat string eşleşmesi");
+for(var ch=0;ch<cheatHits.length&&ch<30;ch++){
+addDet("bad","cheat","\""+cheatHits[ch].word+"\"  →  "+cheatHits[ch].found+(cheatHits[ch].via?"  ["+cheatHits[ch].via+"]":""));
+}
+for(var cc=0;cc<cheatClusters.length;cc++){
+addDet("bad","cluster","section '"+cheatClusters[cc].section+"' içinde "+cheatClusters[cc].count+" hile string kümesi");
+}
+if(apiHits.memory&&apiHits.memory.length){addDet("bad","api","memory API: "+apiHits.memory.join(", "))}
+if(apiHits.injection&&apiHits.injection.length){addDet("bad","api","injection API: "+apiHits.injection.join(", "))}
+if(apiHits.driver&&apiHits.driver.length){addDet("bad","api","driver API: "+apiHits.driver.join(", "))}
+if(apiHits.anti_debug&&apiHits.anti_debug.length){addDet("warn","api","anti-debug API: "+apiHits.anti_debug.join(", "))}
+if(apiHits.hooking&&apiHits.hooking.length){addDet("warn","api","hook API: "+apiHits.hooking.join(", "))}
+if(apiHits.process_enum&&apiHits.process_enum.length){addDet("warn","api","process enum: "+apiHits.process_enum.join(", "))}
+if(apiHits.network&&apiHits.network.length){addDet("warn","api","network API: "+apiHits.network.join(", "))}
+if(apiHits.registry&&apiHits.registry.length){addDet("warn","api","registry API: "+apiHits.registry.join(", "))}
+if(apiHits.persistence&&apiHits.persistence.length){addDet("bad","api","persistence API: "+apiHits.persistence.join(", "))}
+if(ghostApiHits.length){addDet("bad","ghost","import edilmeden kullanılan API: "+ghostApiHits.map(function(x){return x.api}).slice(0,20).join(", "))}
+if(highEntropySections.length){addDet("warn","entropy","yüksek entropi sectionları: "+highEntropySections.join(", "))}
+if(suspiciousSections.length){addDet("warn","section","şüpheli sectionlar: "+suspiciousSections.join(", "))}
+if(weirdSections.length){addDet("warn","section","bilinmeyen/tuhaf section isimleri: "+weirdSections.join(", "))}
+if(antiVmHits.length){addDet("warn","antivm","anti-VM stringleri: "+antiVmHits.map(function(x){return x.word}).slice(0,15).join(", "))}
+if(packerHits.length){addDet("warn","packer","packer imzaları: "+packerHits.map(function(x){return x.name+(x.inOverlay?" [overlay]":"")}).join(", "))}
+if(yaraHits.length){addDet("warn","yara","yara-benzeri pattern: "+yaraHits.map(function(x){return x.name+"@0x"+hex(x.off,6)}).join(", "))}
+if(pe.tlsRva){addDet("warn","tls","TLS callback mevcut ("+pe.tlsCallbacks.length+" adet)")}
+if(pe.relocRva===0){addDet("warn","reloc","relocation dizini yok — ASLR devre dışı")}
+if((pe.dllChars&0x0040)===0){addDet("warn","aslr","DYNAMIC_BASE kapalı")}
+if(pe.ordinalCount>0){addDet("warn","ordinal",pe.ordinalCount+" ordinal import")}
+if(overlayData&&overlayData.length>0){addDet("warn","overlay","overlay veri: "+overlayData.length+" bayt (offset 0x"+hex(pe.overlayOffset,8)+")")}
+if(suspiciousTldHits.length){addDet("warn","tld","şüpheli TLD: "+suspiciousTldHits.join(", "))}
+if(urls.length){addDet("warn","url","URL: "+urls.slice(0,10).join(" | "))}
+if(ips.length){addDet("warn","ip","IP: "+ips.slice(0,10).join(", "))}
+if(registry.length){addDet("warn","registry","registry string: "+registry.slice(0,10).join(" | "))}
+if(base64ish.length){addDet("warn","base64",base64ish.length+" base64 benzeri blok (max "+b64max+" kar)")}
+if(suspiciousExtHits.length){addDet("warn","ext","şüpheli uzantı stringleri: "+suspiciousExtHits.slice(0,10).join(", "))}
+if(obf.xorLoops>40){addDet("warn","obf","XOR döngüsü benzeri opcode: "+obf.xorLoops)}
+if(obf.rorRol>20){addDet("warn","obf","ROL/ROR opcode: "+obf.rorRol)}
+if(obf.longRuns>200){addDet("warn","obf","uzun tek-bayt run: "+obf.longRuns)}
+if(fileEntropy>7.5){addDet("warn","entropy","dosya entropisi: "+fileEntropy.toFixed(3))}
+if(pe.clrRva){addDet("warn","dotnet",".NET CLR header mevcut (CLR RVA 0x"+hex(pe.clrRva,8)+")")}
+if(unknownDlls.length){addDet("warn","dll","bilinmeyen/non-system DLL: "+unknownDlls.join(", "))}
+if(pe.pdbPath){addDet("warn","pdb","PDB yolu: "+pe.pdbPath)}
+if(!pe.richHeader){addDet("warn","rich","Rich header yok — elle patchlenmiş veya custom build")}
+if(truncated){addDet("warn","limit","string örnekleme limiti aşıldı — ilk "+MAX_STRING_SAMPLE+" string tarandı")}
+if(result.hugeFile){addDet("warn","huge","dosya >500 MB — tarama sınırlı kapsamda")}
+
+var verdict="clean",verdictLabel="temiz görünüyor";
+if(score>=55){verdict="bad";verdictLabel="yüksek risk — hile/taşıyıcı"}
+else if(score>=25){verdict="warn";verdictLabel="şüpheli — incele"}
+else if(score>=10){verdict="warn";verdictLabel="düşük risk — dikkat"}
+else{verdict="clean";verdictLabel="temiz görünüyor"}
+
+result.score=score;
+result.verdict=verdict;
+result.verdictLabel=verdictLabel;
+result.verdictParts=verdictParts;
+result.detections=detections;
+result.size=bytes.length;
+return result;
+}
+
+function analyzeText(name,bytes,hash){
+var result={name:name,kind:"text",ext:extOf(name),bytes:bytes,hash:hash,detections:[],score:0,verdict:"clean",verdictLabel:"temiz",verdictParts:[]};
+var text=bytesToText(bytes,1048576);
+var lower=text.toLowerCase();
+var hits=[];
+var seen={};
+for(var i=0;i<CHEAT_STRINGS.length;i++){
+var w=CHEAT_STRINGS[i].toLowerCase();
+if(lower.indexOf(w)!==-1){if(!seen[w]){seen[w]=true;hits.push(w)}}
+}
+var urls=[],ips=[],domains=[],paths=[],registry=[],base64ish=[],b64max=0;
+var regexUrl=/https?:\/\/[^\s"'<>]+/gi;
+var regexIp=/\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
+var regexDomain=/\b[a-z0-9][a-z0-9\-]{0,62}\.[a-z]{2,6}\b/gi;
+var regexPath=/[a-zA-Z]:\\[^\s"'<>|]+/g;
+var regexReg=/hkey_(?:local_machine|current_user|classes_root|users|current_config)\\[^\s"'<>]+/gi;
+var regexB64=/[A-Za-z0-9+\/]{40,}={0,2}/g;
+var m1=text.match(regexUrl);if(m1)urls=m1.slice(0,50);
+var m2=text.match(regexIp);if(m2)ips=m2.slice(0,50);
+var m3=text.match(regexDomain);if(m3)domains=stripFilenameDomains(m3.slice(0,100));
+var m5=text.match(regexPath);if(m5)paths=m5.slice(0,20);
+var m6=text.match(regexReg);if(m6)registry=m6.slice(0,20);
+var m7=text.match(regexB64);if(m7){for(var bi=0;bi<Math.min(m7.length,50);bi++){base64ish.push(m7[bi]);if(m7[bi].length>b64max)b64max=m7[bi].length}}
+
+var suspiciousTldHits=[];
+for(var t=0;t<domains.length;t++){
+var dl=domains[t].toLowerCase();
+for(var tt=0;tt<SUSPICIOUS_TLDS.length;tt++){
+if(dl.slice(-SUSPICIOUS_TLDS[tt].length)===SUSPICIOUS_TLDS[tt]){suspiciousTldHits.push(dl);break}
+}
+}
+
+var score=0;
+var verdictParts=[];
+if(hits.length>0){score+=Math.min(hits.length,20)*3;verdictParts.push("cheat string: "+hits.length)}
+if(urls.length>0){score+=3;verdictParts.push("URL: "+urls.length)}
+if(ips.length>0){score+=2;verdictParts.push("IP: "+ips.length)}
+if(registry.length>0){score+=5;verdictParts.push("registry: "+registry.length)}
+if(base64ish.length>0){score+=3;verdictParts.push("base64: "+base64ish.length)}
+if(suspiciousTldHits.length>0){score+=4;verdictParts.push("şüpheli TLD: "+suspiciousTldHits.length)}
+score=Math.min(score,100);
+
+var verdict="clean",verdictLabel="temiz görünüyor";
+if(score>=55){verdict="bad";verdictLabel="yüksek risk — hile/taşıyıcı"}
+else if(score>=25){verdict="warn";verdictLabel="şüpheli — incele"}
+else if(score>=10){verdict="warn";verdictLabel="düşük risk — dikkat"}
+else{verdict="clean";verdictLabel="temiz görünüyor"}
+
+result.score=score;
+result.verdict=verdict;
+result.verdictLabel=verdictLabel;
+result.verdictParts=verdictParts;
+result.hits=hits;
+result.urls=urls;result.ips=ips;result.domains=domains;
+result.paths=paths;result.registry=registry;result.base64ish=base64ish;result.b64max=b64max;
+result.suspiciousTldHits=suspiciousTldHits;
+result.textSample=text.slice(0,4000);
+result.size=bytes.length;
+result.entropy=entropy(bytes);
+result.allStrings=[];
+result.detections=[];
+return result;
+}
+
+function analyzeGeneric(name,bytes,hash){
+var result={name:name,kind:"binary",ext:extOf(name),bytes:bytes,hash:hash,detections:[],score:0,verdict:"clean",verdictLabel:"temiz",verdictParts:[]};
+var allStrings=findStrings(bytes,6,5000);
+var wideStrings=findWideStrings(bytes,6,2000);
+var combined=[];
+for(var i=0;i<allStrings.length;i++)combined.push(allStrings[i].s);
+for(var j=0;j<wideStrings.length;j++)combined.push(wideStrings[j].s);
+var lowerCombined=combined.map(function(x){return x.toLowerCase()});
+var hits=[];
+var seen={};
+for(var k=0;k<CHEAT_STRINGS.length;k++){
+var w=CHEAT_STRINGS[k].toLowerCase();
+for(var m=0;m<lowerCombined.length;m++){
+if(lowerCombined[m].indexOf(w)!==-1){
+if(!seen[w]){seen[w]=true;hits.push({word:w,found:combined[m]})}
+break;
+}
+}
+}
+var score=0;
+var verdictParts=[];
+if(hits.length>0){score+=Math.min(hits.length,15)*3;verdictParts.push("cheat string: "+hits.length)}
+var ent=entropy(bytes);
+if(ent>7.5){score+=4;verdictParts.push("yüksek entropi: "+ent.toFixed(2))}
+if(bytes.length>3&&bytes[0]===0x7F&&bytes[1]===0x45&&bytes[2]===0x4C&&bytes[3]===0x46){verdictParts.push("ELF başlığı")}
+if(bytes.length>4&&bytes[0]===0xCF&&bytes[1]===0xFA&&bytes[2]===0xED&&bytes[3]===0xFE){verdictParts.push("Mach-O başlığı")}
+score=Math.min(score,100);
+var verdict="clean",verdictLabel="temiz görünüyor";
+if(score>=55){verdict="bad";verdictLabel="yüksek risk"}
+else if(score>=25){verdict="warn";verdictLabel="şüpheli"}
+else if(score>=10){verdict="warn";verdictLabel="düşük risk"}
+result.score=score;
+result.verdict=verdict;
+result.verdictLabel=verdictLabel;
+result.verdictParts=verdictParts;
+result.cheatHits=hits;
+result.allStrings=combined;
+result.size=bytes.length;
+result.entropy=ent;
+result.overlayData=null;
+result.pe={ok:false,reason:"PE değil"};
+result.detections=[];
+result.urls=[];result.ips=[];result.domains=[];result.registry=[];
+result.base64ish=[];result.suspiciousTldHits=[];
+return result;
+}
+
+function analyzeUnknownByExt(name,bytes,hash){
+var e=extOf(name);
+if(isPE(bytes))return analyzePE(name,bytes,hash);
+if(isScriptExt(name))return analyzeScript(name,bytes,hash);
+if(isTextExt(name))return analyzeText(name,bytes,hash);
+return analyzeGeneric(name,bytes,hash);
+}
+
+function analyzeArchive(bytes,name){
+var e=extOf(name);
+var archiveType="";
+if(e===".zip")archiveType="zip";
+else if(e===".tar")archiveType="tar";
+else if(e===".gz"||e===".tgz")archiveType="gzip";
+else if(e===".7z")archiveType="7z";
+else if(e===".rar")archiveType="rar";
+
+if(archiveType==="rar"){
+var rarInfo=parseRarHeader(bytes);
+return Promise.resolve({
+name:name,kind:"archive",archiveType:"rar",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:rarInfo.ok?rarInfo.reason:"rar imzası yok",
+score:0,verdict:"clean",verdictLabel:rarInfo.ok?"rar — açılamaz":"rar değil",
+verdictParts:["rar tarayıcıda açılamaz — sadece arşiv gövdesi string taranır"],
+detections:[{level:"warn",cat:"rar",text:rarInfo.ok?rarInfo.reason:"rar imzası yok"}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+});
+}
+
+if(archiveType==="7z"){
+var info7=parse7zHeader(bytes);
+if(!info7.ok){
+return Promise.resolve({
+name:name,kind:"archive",archiveType:"7z",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:info7.reason,
+score:0,verdict:"clean",verdictLabel:"7z değil",
+verdictParts:[info7.reason],
+detections:[{level:"warn",cat:"7z",text:info7.reason}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+});
+}
+return Promise.resolve({
+name:name,kind:"archive",archiveType:"7z",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:"7z LZMA/LZMA2 tarayıcıda açılamaz"+(info7.encrypted?" — şifreli":"")+" — gövde string taranır",
+score:0,verdict:"clean",verdictLabel:"7z — açılamaz",
+verdictParts:["7z tarayıcıda açılamaz — gövde string taranır"],
+detections:[{level:"warn",cat:"7z",text:"7z LZMA/LZMA2 desteklenmiyor"+(info7.encrypted?" (şifreli)":"")}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+});
+}
+
+if(archiveType==="zip"){
+var parsed=parseZipEntries(bytes);
+if(!parsed.ok){
+return Promise.resolve({
+name:name,kind:"archive",archiveType:"zip",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:parsed.reason,
+score:0,verdict:"clean",verdictLabel:"zip değil",
+verdictParts:[parsed.reason],
+detections:[{level:"warn",cat:"zip",text:parsed.reason}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+});
+}
+var members=parsed.entries.filter(function(m){return !m.name.endsWith("/")});
+var memberResults=[];
+var chain=Promise.resolve();
+members.forEach(function(m){
+chain=chain.then(function(){
+if(m.uncompSize>MAX_MEMBER_SIZE){
+memberResults.push({name:m.name,size:m.uncompSize,skipped:true,reason:"çok büyük",kind:"skip",score:0,verdict:"clean",verdictLabel:"atlandı",verdictParts:["dosya >50 MB — atlandı"],detections:[],memberName:m.name});
+return;
+}
+return readZipEntry(bytes,m).then(function(data){
+var res=analyzeUnknownByExt(m.name,data,"");
+res.memberCompSize=m.compSize;
+res.memberUncompSize=m.uncompSize;
+res.memberName=m.name;
+memberResults.push(res);
+}).catch(function(err){
+memberResults.push({name:m.name,size:m.uncompSize,skipped:true,reason:String(err&&err.message||err),kind:"error",score:0,verdict:"clean",verdictLabel:"açılamadı",verdictParts:[String(err&&err.message||err)],detections:[],memberName:m.name});
+});
+});
+});
+return chain.then(function(){
+return buildArchiveResult(name,bytes,"zip",members,memberResults,false,"");
+});
+}
+
+if(archiveType==="tar"){
+var entries=parseTarEntries(bytes);
+var memberResults=[];
+for(var i=0;i<entries.length;i++){
+var ent=entries[i];
+var data=readTarEntry(bytes,ent);
+var res=analyzeUnknownByExt(ent.name,data,"");
+res.memberUncompSize=ent.size;
+res.memberName=ent.name;
+memberResults.push(res);
+}
+return Promise.resolve(buildArchiveResult(name,bytes,"tar",entries,memberResults,false,""));
+}
+
+if(archiveType==="gzip"){
+var hdr=parseGzipHeader(bytes);
+if(!hdr.ok){
+return Promise.resolve({
+name:name,kind:"archive",archiveType:"gzip",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:hdr.reason,
+score:0,verdict:"clean",verdictLabel:"gzip değil",
+verdictParts:[hdr.reason],
+detections:[{level:"warn",cat:"gzip",text:hdr.reason}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+});
+}
+return inflateGzip(bytes).then(function(data){
+var innerName="";
+if(e===".tgz")innerName=name.replace(/\.tgz$/i,"")+".tar";
+else innerName=name.replace(/\.gz$/i,"");
+var innerResults=[];
+if(innerName.toLowerCase().endsWith(".tar")){
+var entries=parseTarEntries(data);
+for(var j=0;j<entries.length;j++){
+var e2=entries[j];
+var d2=readTarEntry(data,e2);
+var r2=analyzeUnknownByExt(e2.name,d2,"");
+r2.memberUncompSize=e2.size;
+r2.memberName=e2.name;
+innerResults.push(r2);
+}
+return buildArchiveResult(name,bytes,"gzip+tar",entries,innerResults,false,"içerik: "+formatSize(data.length));
+}else{
+var res=analyzeUnknownByExt(innerName,data,"");
+res.memberUncompSize=data.length;
+res.memberName=innerName;
+innerResults.push(res);
+return buildArchiveResult(name,bytes,"gzip",[{name:innerName,size:data.length,compSize:bytes.length,uncompSize:data.length}],innerResults,false,"içerik: "+formatSize(data.length));
+}
+}).catch(function(err){
+return {
+name:name,kind:"archive",archiveType:"gzip",bytes:bytes,size:bytes.length,
+members:[],memberResults:[],unsupported:true,
+unsupportedReason:"gzip açma hatası: "+(err&&err.message||err),
+score:0,verdict:"clean",verdictLabel:"açılamadı",
+verdictParts:[String(err&&err.message||err)],
+detections:[{level:"warn",cat:"gzip",text:String(err&&err.message||err)}],
+totalMembers:0,badMembers:0,warnMembers:0,cleanMembers:0,
+totalCheat:0,totalApi:0,totalUrls:0,totalYara:0,totalPacker:0,totalGhost:0
+};
+});
+}
+
+return Promise.resolve(analyzeUnknownByExt(name,bytes,""));
+}
+
+function buildArchiveResult(name,bytes,archType,members,memberResults,unsupported,unsupportedReason){
+var maxScore=0;
+var verdictParts=[];
+var totalMembers=members.length;
+var totalCheat=0;
+var totalApi=0;
+var totalUrls=0;
+var totalYara=0;
+var totalPacker=0;
+var totalGhost=0;
+var badMembers=0;
+var warnMembers=0;
+var cleanMembers=0;
+for(var i=0;i<memberResults.length;i++){
+var mr=memberResults[i];
+if(mr.score>maxScore)maxScore=mr.score;
+if(mr.verdict==="bad")badMembers++;
+else if(mr.verdict==="warn")warnMembers++;
+else cleanMembers++;
+if(mr.cheatHits&&mr.cheatHits.length)totalCheat+=mr.cheatHits.length;
+if(mr.strHitList&&mr.strHitList.length)totalCheat+=mr.strHitList.length;
+if(mr.apiHits)totalApi+=(Array.isArray(mr.apiHits)?mr.apiHits.length:Object.keys(mr.apiHits).length);
+if(mr.urls&&mr.urls.length)totalUrls+=mr.urls.length;
+if(mr.yaraHits&&mr.yaraHits.length)totalYara+=mr.yaraHits.length;
+if(mr.packerHits&&mr.packerHits.length)totalPacker+=mr.packerHits.length;
+if(mr.ghostApiHits&&mr.ghostApiHits.length)totalGhost+=mr.ghostApiHits.length;
+}
+var score=maxScore;
+if(unsupported)score=0;
+if(badMembers>0){score=Math.min(100,score+badMembers*5);verdictParts.push("riskli üye: "+badMembers)}
+if(warnMembers>0){verdictParts.push("şüpheli üye: "+warnMembers)}
+if(totalCheat>0){score=Math.min(100,score+Math.min(totalCheat,20)*2);verdictParts.push("toplam cheat: "+totalCheat)}
+if(totalApi>0){score=Math.min(100,score+Math.min(totalApi,10)*3);verdictParts.push("toplam api kümesi: "+totalApi)}
+if(totalUrls>0)verdictParts.push("toplam URL: "+totalUrls);
+if(totalYara>0){score=Math.min(100,score+Math.min(totalYara,10)*2);verdictParts.push("toplam yara: "+totalYara)}
+if(totalPacker>0)verdictParts.push("toplam packer: "+totalPacker);
+if(totalGhost>0){score=Math.min(100,score+Math.min(totalGhost,10)*3);verdictParts.push("toplam gizli API: "+totalGhost)}
+if(unsupported){verdictParts=[];verdictParts.push(unsupportedReason)}
+
+var verdict="clean",verdictLabel="temiz görünüyor";
+if(unsupported){verdict="clean";verdictLabel="arşiv açılamadı"}
+else if(score>=55){verdict="bad";verdictLabel="yüksek risk — arşiv"}
+else if(score>=25){verdict="warn";verdictLabel="şüpheli — incele"}
+else if(score>=10){verdict="warn";verdictLabel="düşük risk — dikkat"}
+else{verdict="clean";verdictLabel="temiz görünüyor"}
+
+var detections=[];
+if(unsupported){detections.push({level:"warn",cat:archType,text:unsupportedReason})}
+else{
+for(var j=0;j<memberResults.length;j++){
+var mrj=memberResults[j];
+if(mrj.verdict==="bad"||mrj.verdict==="warn"){
+for(var k=0;k<Math.min((mrj.detections||[]).length,5);k++){
+var dd=mrj.detections[k];
+detections.push({level:dd.level,cat:"["+mrj.memberName+"] "+dd.cat,text:dd.text});
+}
+}
+}
+if(totalMembers>MAX_ARCHIVE_MEMBERS)detections.push({level:"warn",cat:"limit",text:"arşiv "+MAX_ARCHIVE_MEMBERS+" üye limiti aşıldı"});
+}
+
+return {
+name:name,kind:"archive",archiveType:archType,bytes:bytes,size:bytes.length,
+members:members,memberResults:memberResults,unsupported:unsupported,
+unsupportedReason:unsupportedReason,
+score:score,verdict:verdict,verdictLabel:verdictLabel,
+verdictParts:verdictParts,
+detections:detections,
+totalMembers:totalMembers,
+badMembers:badMembers,warnMembers:warnMembers,cleanMembers:cleanMembers,
+totalCheat:totalCheat,totalApi:totalApi,totalUrls:totalUrls,
+totalYara:totalYara,totalPacker:totalPacker,totalGhost:totalGhost
+};
+}
+
+function renderTop(r){
+report.style.display="block";
+lastResult=r;
+var vText=$("vText");
+vText.className="v "+r.verdict;
+vText.textContent=r.verdictLabel;
+$("vMeta").textContent="skor: "+r.score+" · "+(r.verdictParts.length?r.verdictParts.join(" · "):"belirgin gösterge yok");
+var sb=$("scoreBar");
+sb.style.width=Math.min(100,r.score)+"%";
+sb.style.background=r.verdict==="bad"?"var(--bad)":r.verdict==="warn"?"var(--warn)":"var(--ok)";
+var vTags=$("vTags");
+vTags.innerHTML="";
+if(r.verdict==="bad")addTag(vTags,"yüksek risk","bad");
+else if(r.verdict==="warn")addTag(vTags,"şüpheli","warn");
+else addTag(vTags,"düşük risk","ok");
+if(r.kind==="archive")addTag(vTags,"arşiv: "+r.archiveType,"");
+if(r.kind==="pe")addTag(vTags,"PE","");
+if(r.kind==="script")addTag(vTags,"script: "+(r.ext||"?"),"");
+if(r.kind==="text")addTag(vTags,"metin: "+(r.ext||"?"),"");
+if(r.kind==="binary")addTag(vTags,"binary","");
+if(r.unsupported)addTag(vTags,"açılamadı","warn");
+
+var fg=$("fileGrid");
+fg.innerHTML="";
+addStat(fg,"ad",r.name);
+addStat(fg,"boyut",formatSize(r.size));
+addStat(fg,"sha-256",r.hash||"—");
+if(r.kind==="archive"){
+addStat(fg,"arşiv tipi",r.archiveType||"?");
+addStat(fg,"üye sayısı",String(r.totalMembers||0));
+}else{
+addStat(fg,"tip",r.kind);
+}
+
+var detTags=$("detTags");
+detTags.innerHTML="";
+var detList=$("detList");
+detList.innerHTML="";
+if(r.detections&&r.detections.length){
+for(var j=0;j<r.detections.length;j++){
+var d=r.detections[j];
+addTag(detTags,d.cat+": "+d.text.slice(0,60),d.level);
+addList(detList,"["+d.level.toUpperCase()+"]["+d.cat+"] "+d.text);
+}
+detList.style.display="block";
+}else{
+addTag(detTags,"tespit yok","ok");
+detList.style.display="none";
+}
+
+var strTags=$("strTags");
+strTags.innerHTML="";
+if(r.kind==="archive"){
+addTag(strTags,"toplam üye: "+r.totalMembers,"");
+addTag(strTags,"riskli: "+(r.badMembers||0),"bad");
+addTag(strTags,"şüpheli: "+(r.warnMembers||0),"warn");
+addTag(strTags,"temiz: "+(r.cleanMembers||0),"ok");
+if(r.totalCheat)addTag(strTags,"cheat: "+r.totalCheat,"bad");
+if(r.totalApi)addTag(strTags,"api: "+r.totalApi,"warn");
+if(r.totalUrls)addTag(strTags,"URL: "+r.totalUrls,"warn");
+if(r.totalYara)addTag(strTags,"yara: "+r.totalYara,"warn");
+if(r.totalPacker)addTag(strTags,"packer: "+r.totalPacker,"warn");
+if(r.totalGhost)addTag(strTags,"gizli API: "+r.totalGhost,"bad");
+}else{
+addTag(strTags,"toplam string: "+((r.allStrings||[]).length),"");
+if(r.urls&&r.urls.length)addTag(strTags,"URL: "+r.urls.length,"warn");
+if(r.ips&&r.ips.length)addTag(strTags,"IP: "+r.ips.length,"warn");
+if(r.domains&&r.domains.length)addTag(strTags,"domain: "+r.domains.length,"");
+if(r.emails&&r.emails.length)addTag(strTags,"email: "+r.emails.length,"warn");
+if(r.paths&&r.paths.length)addTag(strTags,"dosya yolu: "+r.paths.length,"");
+if(r.registry&&r.registry.length)addTag(strTags,"registry: "+r.registry.length,"warn");
+if(r.base64ish&&r.base64ish.length)addTag(strTags,"base64: "+r.base64ish.length,"warn");
+if(r.suspiciousTldHits&&r.suspiciousTldHits.length)addTag(strTags,"şüpheli TLD: "+r.suspiciousTldHits.length,"bad");
+if(r.cheatHits&&r.cheatHits.length)addTag(strTags,"cheat string: "+r.cheatHits.length,"bad");
+if(r.strHitList&&r.strHitList.length)addTag(strTags,"script göstergesi: "+r.strHitList.length,"bad");
+if(r.antiVmHits&&r.antiVmHits.length)addTag(strTags,"anti-VM: "+r.antiVmHits.length,"warn");
+}
+
+var strList=$("strList");
+strList.innerHTML="";
+if(r.kind==="archive"){
+if(r.unsupported){
+strList.textContent=r.unsupportedReason;
+}else if(r.memberResults&&r.memberResults.length){
+for(var m=0;m<Math.min(r.memberResults.length,100);m++){
+var mr=r.memberResults[m];
+var line="["+(mr.verdict==="bad"?"BAD":mr.verdict==="warn"?"WARN":"ok")+"] "+mr.memberName+"  ·  "+(mr.size!==undefined?formatSize(mr.size):"?")+"  ·  skor "+mr.score;
+strList.textContent+=(strList.textContent?"\n":"")+line;
+if(mr.detections&&mr.detections.length){
+for(var dd2=0;dd2<Math.min(mr.detections.length,3);dd2++){
+strList.textContent+="\n    "+mr.detections[dd2].text;
+}
+}
+}
+}else{
+strList.textContent="arşiv boş veya üye yok";
+}
+}else{
+if(r.urls&&r.urls.length)addList(strList,"URL:\n  "+r.urls.slice(0,20).join("\n  "));
+if(r.ips&&r.ips.length)addList(strList,"IP:\n  "+r.ips.slice(0,20).join("\n  "));
+if(r.domains&&r.domains.length)addList(strList,"domain:\n  "+r.domains.slice(0,20).join("\n  "));
+if(r.emails&&r.emails.length)addList(strList,"email:\n  "+r.emails.slice(0,20).join("\n  "));
+if(r.paths&&r.paths.length)addList(strList,"path:\n  "+r.paths.slice(0,20).join("\n  "));
+if(r.registry&&r.registry.length)addList(strList,"registry:\n  "+r.registry.slice(0,20).join("\n  "));
+if(r.base64ish&&r.base64ish.length)addList(strList,"base64 blok:\n  "+r.base64ish.slice(0,5).join("\n  "));
+if(r.cheatHits&&r.cheatHits.length)addList(strList,"cheat string:\n  "+r.cheatHits.slice(0,30).map(function(x){return x.word+" → "+x.found}).join("\n  "));
+if(r.strHitList&&r.strHitList.length)addList(strList,"script göstergesi:\n  "+r.strHitList.slice(0,40).join("\n  "));
+if(r.antiVmHits&&r.antiVmHits.length)addList(strList,"anti-VM:\n  "+r.antiVmHits.slice(0,30).map(function(x){return x.word+" → "+x.found}).join("\n  "));
+if(strList.innerHTML==="")strList.textContent="ilginç string yok";
+}
+
+if(r.kind==="archive"){
+renderArchive(r);
+hideIfPresent("peCard");hideIfPresent("sigCard");hideIfPresent("packerCard");
+hideIfPresent("impCard");hideIfPresent("expCard");hideIfPresent("ghostCard");
+hideIfPresent("secCard");hideIfPresent("ovCard");hideIfPresent("pdbCard");hideIfPresent("scriptCard");
+copyBtn.disabled=false;jsonBtn.disabled=false;
+return;
+}
+
+hideIfPresent("archiveCard");
+showIfPresent("peCard");showIfPresent("sigCard");showIfPresent("packerCard");
+showIfPresent("impCard");showIfPresent("expCard");showIfPresent("ghostCard");
+showIfPresent("secCard");showIfPresent("ovCard");showIfPresent("pdbCard");
+
+if(r.kind==="pe"){
+renderPE(r);
+hideIfPresent("scriptCard");
+}else if(r.kind==="script"){
+renderScript(r);
+hideIfPresent("peCard");hideIfPresent("sigCard");hideIfPresent("packerCard");
+hideIfPresent("impCard");hideIfPresent("expCard");hideIfPresent("ghostCard");
+hideIfPresent("secCard");hideIfPresent("ovCard");hideIfPresent("pdbCard");
+}else{
+hideIfPresent("peCard");hideIfPresent("sigCard");hideIfPresent("packerCard");
+hideIfPresent("impCard");hideIfPresent("expCard");hideIfPresent("ghostCard");
+hideIfPresent("secCard");hideIfPresent("ovCard");hideIfPresent("pdbCard");
+hideIfPresent("scriptCard");
+}
+
+copyBtn.disabled=false;
+jsonBtn.disabled=false;
+}
+
+function hideIfPresent(id){var el=$(id);if(el)el.style.display="none"}
+function showIfPresent(id){var el=$(id);if(el)el.style.display="block"}
+
+function renderArchive(r){
+var card=$("archiveCard");
+card.style.display="block";
+var tags=$("archTags");
+tags.innerHTML="";
+addTag(tags,"tip: "+(r.archiveType||"?"),"");
+addTag(tags,"üye: "+(r.totalMembers||0),"");
+if(r.badMembers)addTag(tags,"riskli: "+r.badMembers,"bad");
+if(r.warnMembers)addTag(tags,"şüpheli: "+r.warnMembers,"warn");
+if(r.cleanMembers)addTag(tags,"temiz: "+r.cleanMembers,"ok");
+if(r.unsupported)addTag(tags,"açılamadı","warn");
+var members=$("archMembers");
+members.innerHTML="";
+if(r.unsupported){
+members.innerHTML='<div class="member"><div class="top"><span class="nm">açılamadı</span></div><div class="meta">'+escapeHtml(r.unsupportedReason||"")+'</div></div>';
+return;
+}
+if(!r.memberResults||r.memberResults.length===0){
+members.innerHTML='<div class="member"><div class="top"><span class="nm">üye yok</span></div></div>';
+return;
+}
+for(var i=0;i<Math.min(r.memberResults.length,200);i++){
+var mr=r.memberResults[i];
+var cls=mr.verdict==="bad"?"hv":mr.verdict==="warn"?"lv":"mv";
+var el=document.createElement("div");
+el.className="member";
+var metaParts=[];
+if(mr.kind)metaParts.push("tip: "+mr.kind);
+if(mr.size!==undefined)metaParts.push(formatSize(mr.size));
+if(mr.memberCompSize!==undefined&&mr.memberUncompSize!==undefined)metaParts.push("sıkıştırılmış "+formatSize(mr.memberCompSize));
+if(mr.skipped)metaParts.push("atlandı: "+(mr.reason||""));
+if(mr.verdictParts&&mr.verdictParts.length)metaParts.push(mr.verdictParts.join(" · "));
+var detsHtml="";
+if(mr.detections&&mr.detections.length){
+for(var j=0;j<Math.min(mr.detections.length,5);j++){
+var d=mr.detections[j];
+detsHtml+='<div class="meta">['+d.level.toUpperCase()+']['+escapeHtml(d.cat)+'] '+escapeHtml(d.text)+'</div>';
+}
+}
+el.innerHTML='<div class="top"><span class="nm">'+escapeHtml(mr.memberName||mr.name||"?")+'</span><span class="sz '+cls+'">skor '+mr.score+' · '+escapeHtml(mr.verdictLabel||"")+'</span></div><div class="meta">'+escapeHtml(metaParts.join(" · "))+'</div>'+detsHtml;
+members.appendChild(el);
+}
+if(r.memberResults.length>200){
+var more=document.createElement("div");
+more.className="meta";
+more.style.textAlign="center";
+more.style.marginTop="8px";
+more.textContent="... ve "+(r.memberResults.length-200)+" üye daha";
+members.appendChild(more);
+}
+}
+
+function renderPE(r){
+var peRows=$("peRows");
+peRows.innerHTML="";
+if(!r.pe.ok){
+peRows.innerHTML='<div class="row"><span class="k">durum</span><span class="val bad">'+escapeHtml(r.pe.reason)+'</span></div>';
+}else{
+var p=r.pe;
+addRow(peRows,"machine",machineName(p.machine));
+addRow(peRows,"bitness",p.is64?"64-bit":"32-bit");
+addRow(peRows,"section sayısı",String(p.numSections));
+addRow(peRows,"timestamp",new Date(p.timestamp*1000).toISOString());
+addRow(peRows,"entry point","0x"+hex(p.entry,8));
+addRow(peRows,"image base","0x"+hex(p.imageBase,8));
+addRow(peRows,"subsystem",subsystemName(p.subsystem));
+addRow(peRows,"dll characteristics",dllCharsList(p.dllChars).join(", ")||"—");
+addRow(peRows,"import DLL",String(p.imports.length));
+addRow(peRows,"import fonksiyon",String(p.importFuncs.length));
+addRow(peRows,"export fonksiyon",String(p.exports.length));
+addRow(peRows,"ordinal import",String(p.ordinalCount));
+addRow(peRows,"relocation",p.relocRva?"var":"yok");
+addRow(peRows,"TLS",p.tlsRva?"var ("+p.tlsCallbacks.length+" callback)":"yok");
+addRow(peRows,"debug directory",p.debugRva?"var":"yok");
+addRow(peRows,".NET CLR",p.clrRva?"var":"yok");
+addRow(peRows,"overlay",p.overlaySize>0?p.overlaySize+" bayt":"yok");
+addRow(peRows,"Rich header",p.richHeader?"var":"yok");
+}
+
+var sigRows=$("sigRows");
+sigRows.innerHTML="";
+if(!r.pe.ok){
+addRow(sigRows,"durum","PE değil");
+}else{
+var p2=r.pe;
+if(p2.securityRva&&p2.securitySize>0){
+addRow(sigRows,"authenticode","var (offset 0x"+hex(p2.securityRva,8)+", boyut "+p2.securitySize+" B)");
+addRow(sigRows,"yorum","sertifika içeriği statik taranmaz");
+}else{
+addRow(sigRows,"authenticode","yok — imzasız exe");
+}
+}
+
+var packerTags=$("packerTags");
+packerTags.innerHTML="";
+if(r.packerHits&&r.packerHits.length){
+for(var i=0;i<r.packerHits.length;i++)addTag(packerTags,r.packerHits[i].name+(r.packerHits[i].inOverlay?" [overlay]":"")+" @0x"+hex(r.packerHits[i].off,8),"warn");
+}else{
+addTag(packerTags,"paket imzası yok","ok");
+}
+
+var impTags=$("impTags");
+impTags.innerHTML="";
+if(r.importFuncs&&r.importFuncs.length){
+var seen={},shown=0;
+for(var k2=0;k2<r.importFuncs.length&&shown<200;k2++){
+var im=r.importFuncs[k2];
+var key=im.dll+"!"+im.fn;
+if(seen[key])continue;
+seen[key]=true;
+var lvl="";
+var fl=im.fn.toLowerCase();
+if(["createremotethread","createremotethreadex","ntcreatethreadex","rtlcreatethread","queueuserapc","setthreadcontext","virtualalloc","virtualprotect","writeprocessmemory","readprocessmemory","ntwritevirtualmemory","ntreadvirtualmemory","setwindowshookexa","setwindowshookexw","getasynckeystate","openprocess","ntopenprocess","ntmapviewofsection","loadlibrarya","loadlibraryw","getprocaddress"].indexOf(fl)!==-1)lvl="warn";
+if(im.ordinal)lvl="warn";
+if(!isKnownWindowsDll(im.dll))lvl="bad";
+addTag(impTags,im.dll+"!"+im.fn+(im.ordinal?" [ord]":""),lvl);
+shown++;
+}
+if(shown===0)addTag(impTags,"import bulunamadı","ok");
+}else{
+addTag(impTags,"import bulunamadı","ok");
+}
+
+var expList=$("expList");
+expList.innerHTML="";
+if(r.exports&&r.exports.length){
+for(var ex=0;ex<r.exports.length&&ex<100;ex++)addList(expList,r.exports[ex]);
+}else{
+expList.textContent="export tablosu yok";
+}
+
+var gal=$("ghostApiList");
+gal.innerHTML="";
+if(r.ghostApiHits&&r.ghostApiHits.length){
+for(var g=0;g<r.ghostApiHits.length&&g<50;g++){
+addList(gal,r.ghostApiHits[g].api+"   ←  \""+r.ghostApiHits[g].context.slice(0,80)+"\"");
+}
+}else{
+gal.textContent="import edilmeden kullanılan API stringi yok";
+}
+
+var secRows=$("secRows");
+secRows.innerHTML="";
+if(r.sections&&r.sections.length){
+for(var l=0;l<r.sections.length;l++){
+var sc=r.sections[l];
+var eStr=(sc.entropy!==undefined?sc.entropy.toFixed(2):"—");
+var flags=sectionFlags(sc.chars).join("|")||"—";
+var lvl="";
+if(sc.entropy!==undefined&&sc.entropy>7.2)lvl="warn";
+if(!isKnownSectionName(sc.name)&&sc.name.length>0)lvl="warn";
+secRows.innerHTML+='<div class="row"><span class="k">'+escapeHtml(sc.name)+'</span><span class="val '+lvl+'">vaddr=0x'+hex(sc.vaddr,8)+' · vsize='+sc.vsize+' · raw='+sc.rawSize+' · rawPtr=0x'+hex(sc.rawPtr,8)+' · ent='+eStr+' · '+flags+'</span></div>';
+}
+}else{
+secRows.innerHTML='<div class="row"><span class="k">—</span><span class="val">section yok</span></div>';
+}
+
+var ovRows=$("overlayRows");
+ovRows.innerHTML="";
+if(r.overlayData&&r.overlayData.length>0){
+var ovSample=r.overlayData.length>OVERLAY_ENTROPY_LIMIT?r.overlayData.subarray(0,OVERLAY_ENTROPY_LIMIT):r.overlayData;
+var ovEnt=entropy(ovSample);
+addRow(ovRows,"boyut",r.overlayData.length+" bayt");
+addRow(ovRows,"entropi",ovEnt.toFixed(3)+(r.overlayData.length>OVERLAY_ENTROPY_LIMIT?" (ilk 10 MB)":""));
+addRow(ovRows,"ilk 32 bayt",Array.from(r.overlayData.slice(0,32)).map(function(b){return ("0"+b.toString(16)).slice(-2)}).join(" "));
+var ovStrSample=r.overlayData.length>OVERLAY_STRING_LIMIT?r.overlayData.subarray(0,OVERLAY_STRING_LIMIT):r.overlayData;
+var ovStrings=findStrings(ovStrSample,6,5000);
+addRow(ovRows,"string sayısı",String(ovStrings.length)+(r.overlayData.length>OVERLAY_STRING_LIMIT?" (ilk 5 MB)":""));
+if(ovStrings.length)addRow(ovRows,"ilk stringler",ovStrings.slice(0,10).map(function(x){return x.s}).join(" | "));
+}else{
+addRow(ovRows,"durum","overlay yok");
+}
+
+var pdbRows=$("pdbRows");
+pdbRows.innerHTML="";
+if(r.pdbPath){
+addRow(pdbRows,"pdb yolu",r.pdbPath);
+}else{
+addRow(pdbRows,"pdb yolu","yok");
+}
+if(r.tlsCallbacks&&r.tlsCallbacks.length){
+var vaList=r.tlsCallbacks.map(function(x){return "VA=0x"+hex(x.va,8)+" (RVA 0x"+hex(x.rva,8)+")"}).join(" · ");
+addRow(pdbRows,"tls callback adresleri",vaList);
+}
+if(r.pe&&r.pe.debugRva){
+addRow(pdbRows,"debug directory","RVA 0x"+hex(r.pe.debugRva,8));
+}else{
+addRow(pdbRows,"debug directory","yok");
+}
+}
+
+function renderScript(r){
+showIfPresent("scriptCard");
+var rows=$("scriptRows");
+rows.innerHTML="";
+addRow(rows,"dil",r.ext||"?");
+if(r.strHitList&&r.strHitList.length)addRow(rows,"gösterge",r.strHitList.slice(0,40).join(", "));
+if(r.apiHits&&r.apiHits.length)addRow(rows,"memory api",r.apiHits.join(", "));
+if(r.codeIndicators){
+var active=[];
+for(var k in r.codeIndicators){if(r.codeIndicators[k])active.push(k)}
+if(active.length)addRow(rows,"kod davranışı",active.join(", "));
+}
+if(r.urls&&r.urls.length)addRow(rows,"URL",r.urls.slice(0,10).join(" | "));
+if(r.ips&&r.ips.length)addRow(rows,"IP",r.ips.slice(0,10).join(", "));
+if(r.registry&&r.registry.length)addRow(rows,"registry",r.registry.slice(0,10).join(" | "));
+if(r.paths&&r.paths.length)addRow(rows,"dosya yolu",r.paths.slice(0,10).join(" | "));
+if(r.base64ish&&r.base64ish.length)addRow(rows,"base64",r.base64ish.length+" blok (max "+r.b64max+" kar)");
+if(r.suspiciousTldHits&&r.suspiciousTldHits.length)addRow(rows,"şüpheli TLD",r.suspiciousTldHits.join(", "));
+addRow(rows,"entropi",(r.entropy||0).toFixed(3));
+if(!rows.innerHTML)addRow(rows,"durum","analiz çıktısı yok");
+}
+
+function addTag(container,text,level){
+var el=document.createElement("span");
+el.className="tag2"+(level?" "+level:"");
+el.textContent=text;
+container.appendChild(el);
+}
+function addStat(container,label,value){
+var el=document.createElement("div");
+el.className="stat";
+el.innerHTML='<b>'+escapeHtml(label)+'</b><span>'+escapeHtml(value)+'</span>';
+container.appendChild(el);
+}
+function addRow(container,label,value){
+var el=document.createElement("div");
+el.className="row";
+el.innerHTML='<span class="k">'+escapeHtml(label)+'</span><span class="val">'+escapeHtml(value)+'</span>';
+container.appendChild(el);
+}
+function addList(container,text){
+var el=document.createElement("div");
+el.textContent=text;
+container.appendChild(el);
+}
+
+function setFile(f){
+if(!f)return;
+currentName=f.name;
+currentSize=f.size;
+readFile(f).then(function(bytes){
+currentBytes=bytes;
+dropBig.textContent=f.name;
+dropSub.textContent=formatSize(f.size)+" · hazır — tara";
+scanBtn.disabled=false;
+}).catch(function(e){
+dropBig.textContent="okuma hatası";
+dropSub.textContent=String(e);
+});
+}
+
+function clearAll(){
+if(scanning)return;
+currentBytes=null;currentName="";currentSize=0;lastResult=null;
+fileInput.value="";
+dropBig.textContent="dosyayı buraya bırak veya tıkla";
+dropSub.textContent=".exe .dll .py .js .ps1 .bat .vbs .zip .tar .gz .tgz .7z .json — yerel analiz, hiçbir yere gönderilmez · Ctrl+O aç · Esc temizle";
+scanBtn.disabled=true;
+copyBtn.disabled=true;
+jsonBtn.disabled=true;
+report.style.display="none";
+prog.style.display="none";
+bar.style.width="0";
+}
+
+drop.addEventListener("click",function(e){
+if(e.target===fileInput)return;
+fileInput.click();
+});
+fileInput.addEventListener("click",function(e){e.stopPropagation()});
+fileInput.addEventListener("change",function(e){setFile(e.target.files[0])});
+drop.addEventListener("dragover",function(e){e.preventDefault();drop.classList.add("on")});
+drop.addEventListener("dragleave",function(){drop.classList.remove("on")});
+drop.addEventListener("drop",function(e){
+e.preventDefault();drop.classList.remove("on");
+if(e.dataTransfer.files&&e.dataTransfer.files[0])setFile(e.dataTransfer.files[0]);
+});
+
+clearBtn.addEventListener("click",clearAll);
+
+copyBtn.addEventListener("click",function(){
+if(!lastResult)return;
+var txt="0xcheatcscanner raporu\n";
+txt+="ad: "+lastResult.name+"\n";
+txt+="boyut: "+formatSize(lastResult.size)+"\n";
+txt+="sha-256: "+(lastResult.hash||"")+"\n";
+txt+="tip: "+lastResult.kind+"\n";
+txt+="skor: "+lastResult.score+" / "+lastResult.verdictLabel+"\n";
+txt+="göstergeler: "+(lastResult.verdictParts.join(" · ")||"—")+"\n\n";
+txt+="tespitler:\n";
+for(var i=0;i<lastResult.detections.length;i++){
+var d=lastResult.detections[i];
+txt+="["+d.level.toUpperCase()+"]["+d.cat+"] "+d.text+"\n";
+}
+if(lastResult.kind==="archive"){
+txt+="\nüyeler:\n";
+for(var j=0;j<Math.min(lastResult.memberResults.length,100);j++){
+var mr=lastResult.memberResults[j];
+txt+="["+mr.verdict+"] "+(mr.memberName||mr.name)+"  skor "+mr.score+"\n";
+}
+}
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(txt).then(function(){
+copyBtn.textContent="kopyalandı";
+setTimeout(function(){copyBtn.textContent="raporu kopyala"},1500);
+}).catch(function(){
+copyBtn.textContent="hata";
+setTimeout(function(){copyBtn.textContent="raporu kopyala"},1500);
+});
+}else{
+var ta=document.createElement("textarea");
+ta.value=txt;document.body.appendChild(ta);ta.select();
+try{document.execCommand("copy")}catch(e){}
+document.body.removeChild(ta);
+copyBtn.textContent="kopyalandı";
+setTimeout(function(){copyBtn.textContent="raporu kopyala"},1500);
+}
+});
+
+jsonBtn.addEventListener("click",function(){
+if(!lastResult)return;
+var obj={
+name:lastResult.name,
+size:lastResult.size,
+hash:lastResult.hash,
+kind:lastResult.kind,
+archiveType:lastResult.archiveType,
+score:lastResult.score,
+verdict:lastResult.verdict,
+verdictLabel:lastResult.verdictLabel,
+verdictParts:lastResult.verdictParts,
+detections:lastResult.detections,
+unsupported:lastResult.unsupported,
+unsupportedReason:lastResult.unsupportedReason,
+totalMembers:lastResult.totalMembers,
+memberResults:lastResult.memberResults?lastResult.memberResults.map(function(m){return {name:m.memberName||m.name,kind:m.kind,size:m.size,score:m.score,verdict:m.verdict,verdictLabel:m.verdictLabel,verdictParts:m.verdictParts,detections:m.detections}}):undefined,
+pe:lastResult.pe,
+urls:lastResult.urls,ips:lastResult.ips,domains:lastResult.domains,
+registry:lastResult.registry,base64Count:lastResult.base64ish?lastResult.base64ish.length:0,
+packerHits:lastResult.packerHits,yaraHits:lastResult.yaraHits,
+cheatHits:lastResult.cheatHits,strHitList:lastResult.strHitList,
+ghostApiHits:lastResult.ghostApiHits,
+suspiciousSections:lastResult.suspiciousSections,
+highEntropySections:lastResult.highEntropySections,
+weirdSections:lastResult.weirdSections,
+unknownDlls:lastResult.unknownDlls,
+cheatClusters:lastResult.cheatClusters,
+fileEntropy:lastResult.fileEntropy,
+entropy:lastResult.entropy
+};
+var blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"});
+var url=URL.createObjectURL(blob);
+var a=document.createElement("a");
+a.href=url;
+a.download=(lastResult.name||"scan")+".report.json";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+setTimeout(function(){URL.revokeObjectURL(url)},1000);
+});
+
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"){clearAll()}
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();fileInput.click()}
+});
+
+scanBtn.addEventListener("click",function(){
+if(!currentBytes||scanning)return;
+scanning=true;
+scanBtn.disabled=true;
+prog.style.display="block";
+bar.style.width="10%";
+setTimeout(function(){
+sha256_async(currentBytes).then(function(hash){
+bar.style.width="30%";
+setTimeout(function(){
+if(isArchiveExt(currentName)){
+bar.style.width="50%";
+analyzeArchive(currentBytes,currentName).then(function(r){
+r.hash=hash;
+bar.style.width="100%";
+renderTop(r);
+scanning=false;
+scanBtn.disabled=false;
+setTimeout(function(){prog.style.display="none";bar.style.width="0"},400);
+}).catch(function(err){
+report.style.display="block";
+$("vText").className="v bad";
+$("vText").textContent="arşiv hatası";
+$("vMeta").textContent=String(err&&err.message||err);
+scanning=false;
+scanBtn.disabled=false;
+prog.style.display="none";
+});
+}else{
+bar.style.width="80%";
+setTimeout(function(){
+try{
+var r=analyzeUnknownByExt(currentName,currentBytes,hash);
+bar.style.width="100%";
+renderTop(r);
+}catch(err){
+report.style.display="block";
+$("vText").className="v bad";
+$("vText").textContent="analiz hatası";
+$("vMeta").textContent=String(err&&err.message||err);
+}
+scanning=false;
+scanBtn.disabled=false;
+setTimeout(function(){prog.style.display="none";bar.style.width="0"},400);
+},30);
+}
+},30);
+}).catch(function(err){
+report.style.display="block";
+$("vText").className="v bad";
+$("vText").textContent="hash hatası";
+$("vMeta").textContent=String(err&&err.message||err);
+scanning=false;
+scanBtn.disabled=false;
+prog.style.display="none";
+});
+},30);
+});
+
+})();
+</script>
+</body>
+</html>
